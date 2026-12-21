@@ -2,81 +2,98 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Agro Awards — премия колледжа</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#04060d">
+<title>AGRO AWARDS — премия колледжа</title>
+<meta name="description" content="Студенческая премия КГУ «Агротехнический колледж села Саумалколь». Выдвигай и голосуй за лучших.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;900&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700;900&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#04060d;--bg2:#08102a;--ink:#ffffff;--mute:#a9b7d6;--saph:#1f4fd8;--deep:#0b2a7a;--bur:#7a0f2b;--bur2:#a3163c;--sky:#8fd6ff;--line:#1a2547}
-*{box-sizing:border-box;min-width:0}
+:root{color-scheme:dark;--bg:#04060d;--bg2:#08102a;--card:#0b1533;--ink:#fff;--mute:#a9b7d6;--saph:#1f4fd8;--deep:#0b2a7a;--bur:#7a0f2b;--bur2:#a3163c;--sky:#8fd6ff;--line:#1a2547;--ok:#3dff8b}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html{scroll-behavior:smooth;scroll-padding-top:72px}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:Unbounded,Manrope,sans-serif;line-height:1.05;margin:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Manrope,system-ui,-apple-system,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Unbounded,Manrope,system-ui,sans-serif;line-height:1.08;margin:0}
 h2{font-size:clamp(30px,6vw,52px);font-weight:900}
+button{font:inherit;color:inherit}
 .wrap{max-width:1240px;margin:0 auto;padding:0 18px}
 .chrome{background:linear-gradient(180deg,#fff 0%,#eaf4ff 40%,#7fa6e6 52%,#fff 64%,#cfe6ff 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:0 28px;border-radius:999px;font:800 17px Manrope,sans-serif;text-decoration:none;border:0;cursor:pointer;color:#fff;transition:transform .2s,box-shadow .2s}
-.btn.v{background:linear-gradient(135deg,#2e66ff,var(--saph));box-shadow:0 8px 30px #1f4fd866}.btn.v:hover{transform:translateY(-2px);box-shadow:0 12px 44px #4c86ffaa}
-.btn.n{background:linear-gradient(135deg,var(--bur2),var(--bur));box-shadow:0 8px 30px #a3163c55}.btn.n:hover{transform:translateY(-2px);box-shadow:0 12px 44px #d0285c88}
-.btn:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--sky);outline-offset:3px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:0 28px;border-radius:999px;font:800 17px Manrope,system-ui,sans-serif;text-decoration:none;border:0;cursor:pointer;color:#fff;transition:transform .15s,box-shadow .2s,opacity .2s;touch-action:manipulation}
+.btn:active{transform:scale(.97)}
+.btn.v{background:linear-gradient(135deg,#2e66ff,var(--saph));box-shadow:0 8px 30px #1f4fd866}
+.btn.n{background:linear-gradient(135deg,var(--bur2),var(--bur));box-shadow:0 8px 30px #a3163c55}
+.btn.w{background:#fff;color:#04060d}
+.btn.g{background:#ffffff12;border:1.5px solid #ffffff30}
+.btn[disabled]{opacity:.4;pointer-events:none}
+.btn:focus-visible,button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid var(--sky);outline-offset:3px}
+.hide{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 
 <style>
-nav{position:sticky;top:0;z-index:20;background:#04060dd9;backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
-nav .wrap{display:flex;align-items:center;gap:22px;height:64px}
-.logo{font:900 17px Unbounded,sans-serif;text-decoration:none;color:#fff;display:flex;align-items:center;gap:9px}
+nav{position:sticky;top:0;z-index:20;background:#04060df2;border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:20px;height:64px}
+.logo{font:900 17px Unbounded,sans-serif;text-decoration:none;color:#fff;display:flex;align-items:center;gap:9px;white-space:nowrap}
 .logo i{width:11px;height:11px;border-radius:50%;background:var(--sky);box-shadow:0 0 14px var(--sky)}
 nav ul{display:flex;gap:22px;list-style:none;margin:0 0 0 auto;padding:0;font-weight:600;font-size:15px}
 nav ul a{text-decoration:none;color:var(--mute)}nav ul a:hover{color:#fff}
-nav .btn{min-height:42px;padding:0 18px;font-size:14px}
-@media(max-width:820px){nav ul{display:none}nav .btn{margin-left:auto}}
+nav .btn{min-height:44px;padding:0 20px;font-size:15px}
+@media(max-width:860px){nav ul{display:none}nav .btn{margin-left:auto}}
 </style>
 <nav><div class="wrap">
   <a class="logo" href="#top"><i></i>AGRO AWARDS</a>
-  <ul><li><a href="#noms">Номинации</a></li><li><a href="#how">Как участвовать</a></li><li><a href="#faq">Вопросы</a></li></ul>
-  <a class="btn v" href="#noms">Голосовать</a>
+  <ul><li><a href="#noms">Номинации</a></li><li><a href="#rules">Правила</a></li><li><a href="#how">Как участвовать</a></li><li><a href="#faq">Вопросы</a></li></ul>
+  <button class="btn v" data-act="vote">Голосовать</button>
 </div></nav>
 
 <style>
-.hero{position:relative;overflow:hidden;padding:40px 0 70px;background:radial-gradient(ellipse 60% 55% at 50% 38%,#163a9e 0%,#0a1a4f 40%,transparent 75%),var(--bg)}
+.hero{position:relative;overflow:hidden;padding:40px 0 76px;background:radial-gradient(ellipse 60% 55% at 50% 38%,#163a9e 0%,#0a1a4f 40%,transparent 75%),var(--bg);contain:paint}
 .cur{position:absolute;top:0;bottom:0;width:15vw;max-width:200px;background:repeating-linear-gradient(90deg,#4a0518 0 14px,#8c1434 22px,#5c081f 30px,#3a0412 36px);box-shadow:inset -30px 0 40px #0008;z-index:1}
 .cur.l{left:0;border-radius:0 0 60% 0}.cur.r{right:0;transform:scaleX(-1);border-radius:0 0 60% 0}
 .val{position:absolute;top:0;left:0;right:0;height:46px;background:repeating-linear-gradient(90deg,#5c081f 0 30px,#8c1434 46px,#5c081f 60px);border-bottom:3px solid #c9a0a8;border-radius:0 0 50% 50%/0 0 100% 100%;z-index:2;box-shadow:0 10px 30px #000a}
-.beam{position:absolute;top:-10%;left:50%;width:46vw;height:130%;margin-left:-23vw;background:linear-gradient(180deg,#8fd6ff38,transparent 80%);clip-path:polygon(44% 0,56% 0,100% 100%,0 100%);filter:blur(8px);pointer-events:none;animation:sw 8s ease-in-out infinite alternate;transform-origin:50% 0}
-.beam.b2{animation-delay:-4s;background:linear-gradient(180deg,#ffffff26,transparent 80%)}
-@keyframes sw{from{transform:rotate(-16deg)}to{transform:rotate(16deg)}}
+.beam{position:absolute;top:-10%;left:50%;width:70vw;height:130%;margin-left:-35vw;background:conic-gradient(from 180deg at 50% 0,transparent 165deg,#8fd6ff2e 176deg,#ffffff38 180deg,#8fd6ff2e 184deg,transparent 195deg);pointer-events:none;transform-origin:50% 0;will-change:transform;animation:sw 9s ease-in-out infinite alternate}
+.beam.b2{animation-delay:-4.5s;opacity:.7}
+@keyframes sw{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
+.spark{position:absolute;inset:0;z-index:2;pointer-events:none}
+.spark i{position:absolute;width:4px;height:4px;border-radius:50%;background:#fff;box-shadow:0 0 8px #8fd6ff;opacity:0;animation:tw 4s ease-in-out infinite}
+@keyframes tw{0%,100%{opacity:0;transform:scale(.4)}50%{opacity:.9;transform:scale(1)}}
 .hero .wrap{position:relative;z-index:3;text-align:center;padding-top:44px}
 .col{display:inline-block;font-weight:800;font-size:14px;color:var(--sky);background:#8fd6ff14;border:1px solid #8fd6ff40;border-radius:99px;padding:7px 16px;margin-bottom:6px}
-.trophy{width:min(300px,62vw);display:block;margin:4px auto -10px;filter:drop-shadow(0 20px 50px #2e66ffaa)}
-.gem{animation:gl 3.2s ease-in-out infinite;transform-origin:150px 105px}
-@keyframes gl{50%{filter:brightness(1.35)}}
+.trophy{width:min(290px,60vw);height:auto;aspect-ratio:1;display:block;margin:4px auto -10px;filter:drop-shadow(0 20px 40px #2e66ff99)}
+.gem{animation:gl 3.2s ease-in-out infinite}
+@keyframes gl{50%{opacity:.75}}
 .hero h1{font-size:clamp(50px,11vw,130px);font-weight:900;letter-spacing:-.03em;line-height:.9}
 .season{font:700 clamp(16px,3vw,22px) Unbounded,sans-serif;color:var(--sky);margin-top:12px}
-.lead{font-size:18px;color:#d5e0f5;max-width:560px;margin:18px auto 28px}
+.phase{display:inline-flex;align-items:center;gap:8px;margin-top:18px;font-weight:800;font-size:15px;background:#ffffff10;border:1px solid #ffffff22;border-radius:99px;padding:8px 16px;min-height:38px}
+.phase .dot{width:9px;height:9px;border-radius:50%;background:var(--ok);box-shadow:0 0 10px var(--ok);animation:blink 1.6s infinite}
+.phase.off .dot{background:#ff5d7d;box-shadow:0 0 10px #ff5d7d;animation:none}
+@keyframes blink{50%{opacity:.25}}
+.lead{font-size:18px;color:#d5e0f5;max-width:560px;margin:16px auto 26px}
 .acts{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.acts .btn.v{min-height:64px;font-size:19px;padding:0 36px}
 .by{margin-top:26px;font-size:15px;color:var(--mute)}.by b{color:#fff}
 @media(max-width:600px){.cur{width:9vw}.acts .btn{width:100%}}
 </style>
 <header class="hero" id="top">
   <div class="beam"></div><div class="beam b2"></div>
+  <div class="spark" id="spark"></div>
   <div class="cur l"></div><div class="cur r"></div><div class="val"></div>
   <div class="wrap">
     <div class="col">КГУ «Агротехнический колледж села Саумалколь»</div>
-    <svg class="trophy" viewBox="0 0 300 300" role="img" aria-label="Статуэтка премии: сапфировый кристалл в колосьях">
+    <svg class="trophy" viewBox="0 0 300 300" width="290" height="290" role="img" aria-label="Статуэтка премии: сапфировый кристалл в колосьях">
       <defs>
         <linearGradient id="sp" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#cfeaff"/><stop offset=".35" stop-color="#4c86ff"/><stop offset=".7" stop-color="#1238a8"/><stop offset="1" stop-color="#8fd6ff"/></linearGradient>
         <linearGradient id="sv" x1="0" x2="1"><stop offset="0" stop-color="#6c7896"/><stop offset=".45" stop-color="#fff"/><stop offset="1" stop-color="#5a6584"/></linearGradient>
         <radialGradient id="hl"><stop offset="0" stop-color="#4c86ff" stop-opacity=".8"/><stop offset="1" stop-color="#4c86ff" stop-opacity="0"/></radialGradient>
         <g id="ear"><path d="M0 0c6-8 14-8 18 0c-4 8-12 8-18 0z" fill="url(#sv)"/></g>
+        <g id="side"><use href="#ear" transform="translate(72 220) rotate(-70)"/><use href="#ear" transform="translate(64 195) rotate(-85)"/><use href="#ear" transform="translate(62 168) rotate(-95)"/><use href="#ear" transform="translate(66 140) rotate(-110)"/><use href="#ear" transform="translate(76 114) rotate(-125)"/><use href="#ear" transform="translate(84 230) rotate(20)"/><use href="#ear" transform="translate(76 204) rotate(10)"/><use href="#ear" transform="translate(74 176) rotate(0)"/><use href="#ear" transform="translate(78 148) rotate(-15)"/></g>
       </defs>
       <circle cx="150" cy="110" r="105" fill="url(#hl)"/>
       <g fill="none" stroke="url(#sv)" stroke-width="3" stroke-linecap="round"><path d="M95 250C55 210 52 140 80 90"/><path d="M205 250C245 210 248 140 220 90"/></g>
-      <g><use href="#ear" transform="translate(72 220) rotate(-70)"/><use href="#ear" transform="translate(64 195) rotate(-85)"/><use href="#ear" transform="translate(62 168) rotate(-95)"/><use href="#ear" transform="translate(66 140) rotate(-110)"/><use href="#ear" transform="translate(76 114) rotate(-125)"/><use href="#ear" transform="translate(84 230) rotate(20)"/><use href="#ear" transform="translate(76 204) rotate(10)"/><use href="#ear" transform="translate(74 176) rotate(0)"/><use href="#ear" transform="translate(78 148) rotate(-15)"/></g>
-      <g transform="translate(300 0) scale(-1 1)"><use href="#ear" transform="translate(72 220) rotate(-70)"/><use href="#ear" transform="translate(64 195) rotate(-85)"/><use href="#ear" transform="translate(62 168) rotate(-95)"/><use href="#ear" transform="translate(66 140) rotate(-110)"/><use href="#ear" transform="translate(76 114) rotate(-125)"/><use href="#ear" transform="translate(84 230) rotate(20)"/><use href="#ear" transform="translate(76 204) rotate(10)"/><use href="#ear" transform="translate(74 176) rotate(0)"/><use href="#ear" transform="translate(78 148) rotate(-15)"/></g>
+      <use href="#side"/><use href="#side" transform="translate(300 0) scale(-1 1)"/>
       <g class="gem"><path d="M150 30l42 40-42 110-42-110z" fill="url(#sp)" stroke="#e6f4ff" stroke-width="2"/><path d="M108 70h84M150 30l-18 40 18 110 18-110z" fill="none" stroke="#e6f4ff" stroke-opacity=".6" stroke-width="1.5"/></g>
       <path d="M138 180h24l6 50h-36z" fill="url(#sv)"/>
       <path d="M112 230h76l8 26h-92z" fill="#7a0f2b" stroke="#c9a0a8"/>
@@ -84,18 +101,19 @@ nav .btn{min-height:42px;padding:0 18px;font-size:14px}
     </svg>
     <h1 class="chrome">AGRO<br>AWARDS</h1>
     <div class="season">Сезон 2026–2027</div>
-    <p class="lead">Главная премия колледжа. Выдвигай своих, голосуй за лучших и приходи на церемонию.</p>
+    <div class="phase" id="phase"><span class="dot"></span><span id="phaseT">Голосование открыто</span></div>
+    <p class="lead">Главная премия колледжа. Пройди все 10 номинаций по очереди — это займёт пару минут.</p>
     <div class="acts">
-      <button class="btn n" data-go="nom">Выдвинуть номинанта</button>
-      <button class="btn v" data-go="vote">Голосовать</button>
+      <button class="btn v" data-act="vote">Начать голосование</button>
+      <button class="btn n" data-act="nom">Выдвинуть номинанта</button>
     </div>
     <p class="by">Премию проводит группа <b>МСХ 3.1</b></p>
   </div>
 </header>
 
 <style>
-.tick{background:linear-gradient(90deg,var(--bur),var(--bur2),var(--bur));color:#fff;overflow:hidden;white-space:nowrap;padding:14px 0;font:700 17px Unbounded,sans-serif;transform:rotate(-1.2deg);margin:-8px -10px 0;position:relative;z-index:4;border-block:2px solid #ffffff30}
-.tick div{display:inline-block;animation:run 45s linear infinite}
+.tick{background:linear-gradient(90deg,var(--bur),var(--bur2),var(--bur));color:#fff;overflow:hidden;white-space:nowrap;padding:14px 0;font:700 17px Unbounded,sans-serif;transform:rotate(-1.2deg);margin:-8px -10px 0;position:relative;z-index:4;border-block:2px solid #ffffff30;height:56px}
+.tick div{display:inline-block;will-change:transform;animation:run 45s linear infinite}
 .tick span{margin:0 20px}.tick span::after{content:"✦";margin-left:40px;color:var(--sky)}
 @keyframes run{to{transform:translateX(-50%)}}
 </style>
@@ -104,19 +122,96 @@ nav .btn{min-height:42px;padding:0 18px;font-size:14px}
 <style>
 .live{padding:64px 0 8px}
 .live .wrap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-.lv{position:relative;overflow:hidden;border-radius:26px;padding:24px 22px;background:linear-gradient(160deg,#0c1a44,#05080f);border:1px solid var(--line);text-align:center}
-.lv b{display:block;font:900 clamp(40px,8vw,72px)/1 Unbounded,sans-serif;background:linear-gradient(180deg,#fff,#8fd6ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lv{border-radius:26px;padding:24px 22px;background:linear-gradient(160deg,#0c1a44,#05080f);border:1px solid var(--line);text-align:center}
+.lv b{display:block;font:900 clamp(40px,8vw,72px)/1 Unbounded,sans-serif;background:linear-gradient(180deg,#fff,#8fd6ff);-webkit-background-clip:text;background-clip:text;color:transparent;min-height:1em;font-variant-numeric:tabular-nums}
 .lv span{display:block;margin-top:8px;color:var(--mute);font-weight:600}
 .lv.hot{background:linear-gradient(160deg,#5a0820,#05080f)}
 .lv.hot b{background:linear-gradient(180deg,#fff,#ff9db7);-webkit-background-clip:text;background-clip:text}
-.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#3dff8b;box-shadow:0 0 10px #3dff8b;margin-right:7px;animation:blink 1.6s infinite}
-@keyframes blink{50%{opacity:.25}}
+.lv .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--ok);box-shadow:0 0 10px var(--ok);margin-right:7px;animation:blink 1.6s infinite}
 @media(max-width:600px){.live .wrap{grid-template-columns:1fr 1fr}.lv:first-child{grid-column:span 2}}
 </style>
 <section class="live"><div class="wrap">
-  <div class="lv rv"><b>10</b><span>номинаций</span></div>
-  <div class="lv rv"><b id="sNom">0</b><span>номинантов</span></div>
-  <div class="lv hot rv"><b id="sVot">0</b><span><i class="dot"></i>уже проголосовали</span></div>
+  <div class="lv"><b>10</b><span>номинаций</span></div>
+  <div class="lv"><b id="sNom">–</b><span>номинантов</span></div>
+  <div class="lv hot"><b id="sVot">–</b><span><i class="dot"></i>уже проголосовали</span></div>
+</div></section>
+
+<style>
+.win{padding:72px 0 20px}
+.win h2{text-align:center;margin-bottom:28px}
+.wgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.wc{border-radius:24px;padding:22px;background:linear-gradient(150deg,#1b47c9,#0b2a7a 60%,#05080f);border:1px solid #8fd6ff55}
+.wc:nth-child(2n){background:linear-gradient(150deg,#a3163c,#5a0820 60%,#05080f)}
+.wc small{color:#dfe8ff;font-weight:800}
+.wc b{display:block;font:900 24px Unbounded,sans-serif;margin-top:8px}
+.wc span{color:#dfe8ff}
+</style>
+<section class="win hide" id="win"><div class="wrap">
+  <h2 class="chrome">Победители</h2>
+  <div class="wgrid" id="wgrid"></div>
+</div></section>
+
+<style>
+.noms{padding:56px 0 72px}
+.head{text-align:center;margin-bottom:26px}
+.head p{color:var(--mute);margin:12px auto 0;max-width:460px}
+.pg{margin:0 auto 26px;max-width:620px;background:#0a1230;border:1px solid #2a3a6a;border-radius:20px;padding:14px 18px}
+.pgt{display:flex;justify-content:space-between;gap:10px;font-weight:800;font-size:15px;margin-bottom:10px}
+.pgt b{font-family:Unbounded,sans-serif;color:var(--sky);font-variant-numeric:tabular-nums}
+.pgb{height:10px;border-radius:99px;background:#ffffff14;overflow:hidden}
+.pgb i{display:block;height:100%;width:100%;border-radius:99px;background:linear-gradient(90deg,var(--bur2),var(--saph),var(--sky));transform-origin:0 50%;transform:scaleX(0);transition:transform .6s}
+.pg.full{border-color:#3dff8b88}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.card{position:relative;text-align:left;background:linear-gradient(160deg,#0d1a40,#05080f);border:1px solid var(--line);border-radius:24px;padding:22px;cursor:pointer;overflow:hidden;transition:transform .2s,border-color .2s;display:flex;flex-direction:column;gap:6px;min-height:210px;contain:paint}
+.card::after{content:"";position:absolute;right:-60px;bottom:-60px;width:200px;height:200px;border-radius:50%;background:radial-gradient(var(--c),transparent 70%);opacity:.35}
+.card::before{content:"";position:absolute;top:0;left:0;width:45%;height:100%;background:linear-gradient(100deg,transparent,#ffffff1f,transparent);transform:translateX(-120%) skewX(-20deg);pointer-events:none;z-index:1;will-change:transform}
+.card.in::before{animation:shine 1.4s .2s ease-out 1}
+@keyframes shine{to{transform:translateX(320%) skewX(-20deg)}}
+@media(hover:hover){.card:hover{transform:translateY(-4px);border-color:var(--c)}}
+.card:active{transform:scale(.98)}
+.card h3{font-size:21px;font-weight:700;margin-top:12px}
+.card p{color:var(--mute);margin:0;font-size:15px}
+.card .go{margin-top:auto;padding-top:12px;font-weight:800;font-size:15px;color:#9fc0ff}
+.ic{width:48px;height:48px;border-radius:15px;display:grid;place-items:center;background:var(--c);flex:none}
+.ic svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.royal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:14px}
+.royal .card{padding:30px;min-height:240px;justify-content:end}
+.royal .card.k{background:linear-gradient(150deg,#1b47c9,#0b2a7a 55%,#05080f)}
+.royal .card.q{background:linear-gradient(150deg,#a3163c,#5a0820 55%,#05080f)}
+.royal .card h3{font-size:clamp(28px,4.4vw,44px);font-weight:900}
+.royal .card p{color:#e6ecff}
+.royal .card .go{color:#fff}
+.royal .crown{position:absolute;top:22px;right:24px;width:80px;height:80px;opacity:.9}
+.done{position:absolute;top:16px;right:16px;z-index:2;display:none;align-items:center;gap:6px;background:#fff;color:#04060d;font:800 13px Manrope,sans-serif;padding:6px 12px;border-radius:99px}
+.card.voted .done{display:flex}
+.card.voted{border-color:#8fd6ff88}
+.royal .card.voted .crown{opacity:.2}
+@media(max-width:640px){.royal{grid-template-columns:1fr}}
+</style>
+<section class="noms" id="noms"><div class="wrap">
+  <div class="head"><h2 class="chrome">Номинации</h2><p>Нажми на любую — или пройди все по очереди кнопкой «Начать голосование».</p></div>
+  <div class="pg" id="pg"><div class="pgt"><span id="pTxt">Ты проголосовал в 0 из 10</span><b id="pPct">0%</b></div><div class="pgb"><i id="pBar"></i></div></div>
+  <div class="royal" id="royal"></div>
+  <div class="grid" id="grid"></div>
+</div></section>
+
+<style>
+.rules{padding:72px 0;background:var(--bg2);border-block:1px solid var(--line)}
+.rules .wrap{max-width:900px}
+.rules h2{margin-bottom:8px}
+.rules>div>p{color:var(--mute);margin:0 0 26px}
+.rl{list-style:none;margin:0;padding:0;display:grid;gap:12px;counter-reset:r}
+.rl li{counter-increment:r;display:grid;grid-template-columns:48px 1fr;gap:14px;align-items:start;background:#0b1533;border:1px solid var(--line);border-radius:20px;padding:16px}
+.rl li::before{content:counter(r);width:48px;height:48px;border-radius:15px;display:grid;place-items:center;font:900 20px Unbounded,sans-serif;background:var(--saph)}
+.rl li:first-child{border-color:#8fd6ff66;background:linear-gradient(150deg,#12307f,#0b1533)}
+.rl li:first-child::before{background:#fff;color:#04060d}
+.rl b{display:block;font-size:18px;margin-bottom:2px}
+.rl span{color:#c8d4ee}
+</style>
+<section class="rules" id="rules"><div class="wrap">
+  <h2 class="chrome">Правила</h2>
+  <p>Перед голосованием их нужно принять. Коротко и честно.</p>
+  <ol class="rl" id="rulesList"></ol>
 </div></section>
 
 <style>
@@ -133,73 +228,28 @@ nav .btn{min-height:42px;padding:0 18px;font-size:14px}
 </style>
 <section class="how" id="how"><div class="wrap">
   <h2 class="chrome">Как участвовать</h2>
-  <p>Всё делается с телефона за минуту. Регистрироваться не нужно.</p>
+  <p>Всё с телефона за пару минут. Регистрироваться не нужно.</p>
   <div class="steps">
-    <div class="step"><div class="num">1</div><h3>Выдвинь</h3><p>Жми бордовую кнопку «Выдвинуть», выбери номинацию и впиши имя и группу.</p></div>
-    <div class="step"><div class="num">2</div><h3>Проголосуй</h3><p>Жми синюю кнопку «Голосовать» и отметь одного человека в каждой номинации.</p></div>
-    <div class="step"><div class="num">3</div><h3>Приходи</h3><p>Победителей объявим на церемонии. Дату скажем здесь и в группе колледжа.</p></div>
+    <div class="step"><div class="num">1</div><h3>Нажми «Начать»</h3><p>Прими правила — и сайт сам проведёт тебя по всем 10 номинациям.</p></div>
+    <div class="step"><div class="num">2</div><h3>Выбери или предложи</h3><p>В каждой номинации нажми на имя. Нет твоего человека — впиши его сам.</p></div>
+    <div class="step"><div class="num">3</div><h3>Приходи на церемонию</h3><p>Победителей объявим со сцены и покажем здесь.</p></div>
   </div>
-</div></section>
-
-<style>
-.noms{padding:56px 0 72px}
-.head{text-align:center;margin-bottom:34px}
-.head p{color:var(--mute);margin:12px auto 0;max-width:460px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
-.card{position:relative;text-align:left;background:linear-gradient(160deg,#0d1a40,#05080f);border:1px solid var(--line);border-radius:24px;padding:22px;color:#fff;font:inherit;cursor:pointer;overflow:hidden;transition:transform .25s,border-color .25s;display:flex;flex-direction:column;gap:6px}
-.card::after{content:"";position:absolute;right:-60px;bottom:-60px;width:200px;height:200px;border-radius:50%;background:radial-gradient(var(--c),transparent 70%);opacity:.35;transition:opacity .25s}
-.card:hover{transform:translateY(-4px);border-color:var(--c)}.card:hover::after{opacity:.75}
-.card h3{font-size:21px;font-weight:700;margin-top:12px}
-.card p{color:var(--mute);margin:0;font-size:15px}
-.card .go{margin-top:12px;font-weight:800;font-size:15px;color:#9fc0ff;color:color-mix(in srgb,var(--c) 45%,#fff)}
-.ic{width:48px;height:48px;border-radius:15px;display:grid;place-items:center;background:var(--c)}
-.ic svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.royal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:14px}
-.royal .card{padding:30px;min-height:240px;justify-content:end}
-.royal .card.k{background:linear-gradient(150deg,#1b47c9,#0b2a7a 55%,#05080f)}
-.royal .card.q{background:linear-gradient(150deg,#a3163c,#5a0820 55%,#05080f)}
-.royal .card h3{font-size:clamp(28px,4.4vw,44px);font-weight:900}
-.royal .card p{color:#e6ecff}
-.royal .crown{position:absolute;top:22px;right:24px;width:80px;opacity:.9}
-@media(max-width:640px){.royal{grid-template-columns:1fr}}
-.card::before{content:"";position:absolute;top:0;left:-80%;width:50%;height:100%;background:linear-gradient(100deg,transparent,#ffffff22,transparent);transform:skewX(-20deg);animation:shine 6s ease-in-out infinite;pointer-events:none;z-index:1}
-.card:nth-child(2n)::before{animation-delay:-3s}
-@keyframes shine{0%,70%{left:-80%}100%{left:140%}}
-.done{position:absolute;top:16px;right:16px;z-index:2;display:none;align-items:center;gap:6px;background:#fff;color:#04060d;font:800 13px Manrope,sans-serif;padding:6px 12px;border-radius:99px;box-shadow:0 6px 20px #0008}
-.card.voted .done{display:flex}
-.card.voted{border-color:#8fd6ff88}
-.royal .card.voted .crown{opacity:.25}
-.pg{position:sticky;bottom:14px;z-index:15;margin:0 auto 22px;max-width:620px;background:#0a1230ee;backdrop-filter:blur(12px);border:1px solid #2a3a6a;border-radius:20px;padding:14px 18px;box-shadow:0 14px 40px #000a}
-.pgt{display:flex;justify-content:space-between;gap:10px;font-weight:800;font-size:15px;margin-bottom:10px}
-.pgt b{font-family:Unbounded,sans-serif;color:var(--sky)}
-.pgb{height:10px;border-radius:99px;background:#ffffff14;overflow:hidden}
-.pgb i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--bur2),var(--saph),var(--sky));transition:width .6s}
-.pg.full{border-color:#3dff8b88}
-.rv{opacity:0;transform:translateY(26px);transition:opacity .7s,transform .7s}
-.rv.in{opacity:1;transform:none}
-@media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none}}
-</style>
-<section class="noms" id="noms"><div class="wrap">
-  <div class="head"><h2 class="chrome">Номинации</h2><p>Нажми на номинацию — увидишь номинантов и кнопки.</p></div>
-  <div class="pg" id="pg"><div class="pgt"><span id="pTxt">Ты проголосовал в 0 из 10</span><b id="pPct">0%</b></div><div class="pgb"><i id="pBar"></i></div></div>
-  <div class="royal" id="royal"></div>
-  <div class="grid" id="grid"></div>
 </div></section>
 
 <style>
 .share{padding:80px 0;text-align:center;background:radial-gradient(ellipse 60% 80% at 50% 100%,#5a082055,transparent),var(--bg)}
 .share p{color:var(--mute);max-width:480px;margin:14px auto 28px}
 .shb{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
-.btn.wa{background:#1faf54}.btn.tg{background:#2a9fe0}.btn.cp{background:#fff;color:#04060d}
+.btn.wa{background:#1faf54}.btn.tg{background:#2a9fe0}
 @media(max-width:600px){.shb .btn{width:100%}}
 </style>
 <section class="share"><div class="wrap">
   <h2 class="chrome">Позови свою группу</h2>
   <p>Чем больше голосов — тем честнее победители. Кинь ссылку в чат группы.</p>
   <div class="shb">
-    <a class="btn wa" id="shWa" target="_blank" rel="noopener">Отправить в WhatsApp</a>
-    <a class="btn tg" id="shTg" target="_blank" rel="noopener">Отправить в Telegram</a>
-    <button class="btn cp" id="shCp">Скопировать ссылку</button>
+    <a class="btn wa" data-share="wa" target="_blank" rel="noopener">Отправить в WhatsApp</a>
+    <a class="btn tg" data-share="tg" target="_blank" rel="noopener">Отправить в Telegram</a>
+    <button class="btn w" data-act="copy">Скопировать ссылку</button>
   </div>
 </div></section>
 
@@ -215,93 +265,265 @@ details p{color:#d0dbf2;margin:12px 0 0}
 </style>
 <section class="faq" id="faq"><div class="wrap">
   <h2 class="chrome" style="margin-bottom:20px">Вопросы</h2>
-  <details><summary>Кто может голосовать?</summary><p>Все студенты и преподаватели колледжа. Один человек — один голос в каждой номинации.</p></details>
-  <details><summary>Кого можно выдвигать?</summary><p>Любого студента колледжа, а в «Мастере года» — мастера производственного обучения. Себя тоже можно.</p></details>
-  <details><summary>Что такое «Пара года»?</summary><p>Самая красивая пара колледжа. Выдвигай сразу двоих: впиши оба имени.</p></details>
-  <details><summary>Когда итоги?</summary><p>На церемонии. До этого результаты никто не увидит, даже организаторы из МСХ 3.1 не будут их объявлять.</p></details>
+  <details><summary>Почему моего номинанта ещё нет в списке?</summary><p>Каждую заявку проверяют организаторы — это защита от шуток и мусора. Обычно это занимает несколько часов. Твой голос за него уже засчитан и сработает, как только заявку одобрят.</p></details>
+  <details><summary>Можно поменять голос?</summary><p>Да, пока голосование открыто. Просто открой номинацию и выбери другого человека.</p></details>
+  <details><summary>Кто видит, за кого я голосовал?</summary><p>Никто из студентов. Мы не спрашиваем имя и телефон — голос привязан к анонимному номеру твоего браузера.</p></details>
+  <details><summary>Что такое «Пара года»?</summary><p>Самая красивая пара колледжа. Выдвигай сразу двоих: «Имя Фамилия и Имя Фамилия».</p></details>
+  <details><summary>Когда итоги?</summary><p>На церемонии. После неё победители появятся на этом сайте.</p></details>
 </div></section>
 
 <style>
 footer{padding:48px 0 60px;text-align:center;color:var(--mute);background:linear-gradient(180deg,var(--bg2),#2a0612)}
 footer .logo{justify-content:center;font-size:clamp(26px,6vw,40px);margin-bottom:12px}
 footer p{margin:4px 0}
+footer a.admlink{display:inline-block;margin-top:18px;color:#6f7fa6;font-size:14px}
 </style>
-<footer><div class="wrap"><div class="logo chrome">AGRO AWARDS</div><p>КГУ «Агротехнический колледж села Саумалколь»</p><p>Премию проводит группа МСХ 3.1</p></div></footer>
+<footer><div class="wrap"><div class="logo chrome">AGRO AWARDS</div><p>КГУ «Агротехнический колледж села Саумалколь»</p><p>Премию проводит группа МСХ 3.1</p><a class="admlink" href="#admin">Вход для организаторов</a></div></footer>
 
+<!-- ===== Музыка ===== -->
 <style>
-.modal{position:fixed;inset:0;z-index:50;background:#000000c8;backdrop-filter:blur(8px);display:none;place-items:center;padding:14px}
-.modal.open{display:grid}
-.box{width:min(540px,100%);max-height:92vh;overflow:auto;background:linear-gradient(170deg,#0d1a40,#05070f 60%);border:1px solid #2a3a6a;border-radius:28px;padding:26px;position:relative}
-.box h3{font-size:26px;margin:16px 0 8px}
-.box>p{color:var(--mute);margin:0 0 18px}
-.x{position:absolute;top:14px;right:14px;width:44px;height:44px;border-radius:50%;border:0;background:#ffffff14;color:#fff;font-size:24px;cursor:pointer}
+.mus{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:40;width:56px;height:56px;border-radius:50%;border:1px solid #ffffff30;background:#0b1533;display:grid;place-items:center;cursor:pointer;box-shadow:0 10px 30px #000a}
+.mus svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mus .eq{display:none;gap:3px;align-items:end;height:22px}
+.mus .eq i{width:4px;background:var(--sky);border-radius:2px;animation:eq .9s ease-in-out infinite}
+.mus .eq i:nth-child(2){animation-delay:-.3s}.mus .eq i:nth-child(3){animation-delay:-.6s}
+@keyframes eq{0%,100%{height:6px}50%{height:22px}}
+.mus.on .eq{display:flex}.mus.on svg{display:none}
+.mus.on{border-color:var(--sky)}
+.mus.hint::after{content:"Включи музыку";position:absolute;right:66px;white-space:nowrap;background:#fff;color:#04060d;font-weight:800;font-size:14px;padding:8px 12px;border-radius:12px;animation:pop .4s}
+@keyframes pop{from{opacity:0;transform:translateX(8px)}}
+</style>
+<button class="mus" id="mus" aria-label="Музыка">
+  <svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>
+  <span class="eq"><i></i><i></i><i></i></span>
+</button>
+
+<!-- ===== Окна ===== -->
+<style>
+.ov{position:fixed;inset:0;z-index:50;background:#02040acc;display:none;place-items:center;padding:14px}
+.ov.open{display:grid;animation:fade .2s}
+@keyframes fade{from{opacity:0}}
+.sheet{width:min(560px,100%);max-height:calc(100dvh - 28px);overflow:auto;overscroll-behavior:contain;background:linear-gradient(170deg,#0d1a40,#05070f 60%);border:1px solid #2a3a6a;border-radius:28px;padding:26px;position:relative;animation:up .25s ease-out}
+@keyframes up{from{transform:translateY(24px)}}
+.sheet h3{font-size:26px;margin:6px 0 8px;padding-right:44px}
+.sheet>p,.sub{color:var(--mute);margin:0 0 18px}
+.x{position:absolute;top:14px;right:14px;width:44px;height:44px;border-radius:50%;border:0;background:#ffffff14;color:#fff;font-size:24px;cursor:pointer;z-index:2}
+.sheet .btn{width:100%}
 .lbl{font-weight:800;font-size:14px;color:var(--sky);margin:0 0 10px}
-.list{display:grid;gap:10px;margin-bottom:18px}
-.opt{position:relative;display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border-radius:18px;background:#ffffff0c;border:2px solid transparent;color:#fff;font:inherit;cursor:pointer;text-align:left;overflow:hidden}
-.opt .bar{position:absolute;inset:0 auto 0 0;background:#1f4fd833;transition:width .5s;z-index:0}
-.opt>*:not(.bar){position:relative;z-index:1}
-.opt.me{border-color:var(--sky);background:#8fd6ff18}
-.av{width:44px;height:44px;border-radius:50%;flex:none;display:grid;place-items:center;font:900 15px Unbounded,sans-serif;background:var(--bur2)}
-.opt .who{flex:1}.opt b{display:block;font-size:17px}.opt small{color:var(--mute)}
-.opt .cnt{font:800 15px Unbounded,sans-serif}
-.opt .ok{font-size:13px;font-weight:800;color:var(--sky)}
-.del{position:relative;z-index:2;border:0;background:#ffffff14;color:#ffb3c6;border-radius:10px;width:36px;height:36px;cursor:pointer;flex:none}
-.empty{background:#ffffff08;border:1.5px dashed #ffffff30;border-radius:16px;padding:16px;color:#c8d4ee;text-align:center;margin-bottom:18px}
-.form{display:grid;gap:10px;background:#7a0f2b26;border:1px solid #a3163c66;border-radius:20px;padding:16px}
-.form input,.form select{width:100%;min-height:52px;border-radius:14px;border:1.5px solid #ffffff26;background:#05070f;color:#fff;font:16px Manrope,sans-serif;padding:0 14px}
-.form input:focus,.form select:focus{outline:none;border-color:var(--sky)}
-.box .btn{width:100%}
+.fld{display:grid;gap:6px;margin-bottom:12px}
+.fld input,.fld select{width:100%;min-height:54px;border-radius:14px;border:1.5px solid #ffffff26;background:#05070f;color:#fff;font:16px Manrope,sans-serif;padding:0 14px}
+.fld input:focus,.fld select:focus{outline:none;border-color:var(--sky)}
+.fld input.bad{border-color:#ff5d7d}
+.fld input.good{border-color:var(--ok)}
+.hint{font-size:14px;color:var(--mute);min-height:20px}
+.hint.bad{color:#ff9db7}.hint.good{color:var(--ok)}
+.agree{display:flex;gap:12px;align-items:flex-start;background:#ffffff0a;border:1.5px solid #ffffff22;border-radius:18px;padding:16px;margin:16px 0;cursor:pointer}
+.agree input{width:26px;height:26px;flex:none;accent-color:var(--saph);margin:0}
+.agree.on{border-color:var(--sky);background:#8fd6ff12}
+.mini{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:15px;color:#d5e0f5}
+.mini li{display:grid;grid-template-columns:28px 1fr;gap:8px}
+.mini li::before{content:attr(data-n);width:28px;height:28px;border-radius:9px;background:var(--saph);display:grid;place-items:center;font:900 13px Unbounded,sans-serif}
 .note{font-size:15px;color:#ffd0dc;text-align:center;margin:12px 0 0;min-height:1em}
-.hint{font-size:14px;color:var(--mute);text-align:center;margin:12px 0 0}
-#toast{position:fixed;left:50%;bottom:24px;z-index:60;transform:translate(-50%,160%);width:min(440px,calc(100% - 28px));background:#fff;color:#04060d;font-weight:800;text-align:center;padding:16px 20px;border-radius:18px;box-shadow:0 14px 40px #000a;transition:transform .35s}
+.catgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.cat{display:flex;align-items:center;gap:10px;min-height:56px;padding:10px 12px;border-radius:16px;background:#ffffff0c;border:2px solid transparent;cursor:pointer;text-align:left;font-weight:700;font-size:15px}
+.cat .ic{width:34px;height:34px;border-radius:10px}.cat .ic svg{width:19px;height:19px}
+.cat.sel{border-color:var(--sky);background:#8fd6ff18}
+.okbig{width:88px;height:88px;border-radius:50%;display:grid;place-items:center;margin:8px auto 14px;background:linear-gradient(135deg,#2e66ff,var(--saph));font-size:44px;box-shadow:0 0 40px #2e66ff88}
+.ctr{text-align:center}
+</style>
+
+<!-- Правила / согласие -->
+<div class="ov" id="ovAgree" role="dialog" aria-modal="true" aria-labelledby="agT">
+  <div class="sheet">
+    <button class="x" data-close aria-label="Закрыть">×</button>
+    <h3 id="agT">Перед началом</h3>
+    <p>Прочитай правила премии — это 30 секунд.</p>
+    <ul class="mini" id="miniRules"></ul>
+    <label class="agree" id="agBox"><input type="checkbox" id="agChk"><span>Я прочитал(а) правила AGRO AWARDS и согласен(на) с ними. Понимаю, что нарушителей могут отстранить, а их голоса — аннулировать.</span></label>
+    <button class="btn v" id="agGo" disabled>Принять и продолжить</button>
+  </div>
+</div>
+
+<!-- Выдвижение -->
+<div class="ov" id="ovNom" role="dialog" aria-modal="true" aria-labelledby="nmT">
+  <div class="sheet">
+    <button class="x" data-close aria-label="Закрыть">×</button>
+    <div id="nmForm">
+      <h3 id="nmT">Выдвинуть номинанта</h3>
+      <p>Выбери номинацию и впиши человека. Заявку проверят организаторы.</p>
+      <div class="lbl">Номинация</div>
+      <div class="catgrid" id="nmCats"></div>
+      <div class="fld"><input id="nmName" maxlength="80" placeholder="Имя и фамилия" autocomplete="off" autocapitalize="words" enterkeyhint="next"><div class="hint" id="nmNameH">Например: Алихан Серикбаев</div></div>
+      <div class="fld" id="nmGroupF"><input id="nmGroup" maxlength="12" placeholder="Группа, например МСХ 3.1" autocomplete="off" autocapitalize="characters" enterkeyhint="done"><div class="hint" id="nmGroupH">Группа, в которой учится номинант</div></div>
+      <button class="btn n" id="nmSend">Отправить на проверку</button>
+      <p class="note" id="nmN"></p>
+    </div>
+    <div id="nmDone" class="ctr hide">
+      <div class="okbig">✓</div>
+      <h3 style="padding:0">Заявка отправлена!</h3>
+      <p class="sub" id="nmDoneT">Как только организаторы её одобрят, номинант появится в списке.</p>
+      <button class="btn v" data-close>Готово</button>
+    </div>
+  </div>
+</div>
+
+<!-- Пошаговое голосование -->
+<style>
+.wiz{position:fixed;inset:0;z-index:45;background:radial-gradient(ellipse 80% 50% at 50% 0,#12307f,transparent 70%),var(--bg);display:none;flex-direction:column}
+.wiz.open{display:flex;animation:fade .25s}
+.wtop{display:flex;align-items:center;gap:12px;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;max-width:760px;width:100%;margin:0 auto}
+.wtop .x{position:static;flex:none}
+.wstep{flex:1;font-weight:800;font-size:15px;color:var(--mute)}
+.wstep b{color:#fff;font-variant-numeric:tabular-nums}
+.wbar{height:8px;background:#ffffff14;border-radius:99px;overflow:hidden;margin-top:8px}
+.wbar i{display:block;height:100%;width:100%;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,var(--bur2),var(--saph),var(--sky));border-radius:99px;transition:transform .4s}
+.wbody{flex:1;overflow:auto;overscroll-behavior:contain;padding:8px 16px 16px}
+.wbody>div{max-width:760px;margin:0 auto}
+.whead{display:flex;gap:14px;align-items:center;margin:8px 0 6px}
+.whead .ic{width:56px;height:56px;border-radius:18px}.whead .ic svg{width:30px;height:30px}
+.wbody h3{font-size:clamp(26px,6vw,40px)}
+.wdesc{color:var(--mute);margin:6px 0 18px}
+.wlist{display:grid;gap:10px}
+.opt{display:flex;align-items:center;gap:14px;width:100%;min-height:72px;padding:12px 16px;border-radius:20px;background:#ffffff0c;border:2px solid transparent;cursor:pointer;text-align:left;transition:transform .12s,border-color .15s,background .15s;touch-action:manipulation}
+.opt:active{transform:scale(.98)}
+.opt.me{border-color:var(--sky);background:#8fd6ff1c}
+.av{width:48px;height:48px;border-radius:50%;flex:none;display:grid;place-items:center;font:900 16px Unbounded,sans-serif;background:var(--bur2)}
+.opt .who{flex:1}.opt b{display:block;font-size:18px}.opt small{color:var(--mute)}
+.opt .chk{width:30px;height:30px;border-radius:50%;border:2px solid #ffffff40;flex:none;display:grid;place-items:center;font-weight:900}
+.opt.me .chk{background:var(--sky);border-color:var(--sky);color:#04060d}
+.opt.own{border:2px dashed #ffffff33;background:transparent}
+.opt.own .av{background:#ffffff14;font-size:24px}
+.opt.pend{border-style:solid;border-color:#ffd36b88;background:#ffd36b12}
+.wempty{background:#ffffff08;border:1.5px dashed #ffffff30;border-radius:18px;padding:16px;color:#c8d4ee;text-align:center;margin-bottom:10px}
+.wown{display:none;margin-top:12px;background:#7a0f2b26;border:1px solid #a3163c66;border-radius:20px;padding:16px}
+.wown.open{display:block}
+.wfoot{display:flex;gap:10px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));max-width:760px;width:100%;margin:0 auto;border-top:1px solid var(--line)}
+.wfoot .btn{flex:1;min-height:58px}
+.wfoot .btn.g{flex:0 0 auto;padding:0 22px}
+.wfin{text-align:center;padding-top:30px}
+.wfin .okbig{width:110px;height:110px;font-size:54px}
+.wfin h3{margin-bottom:10px}
+.wfin .shb{margin-top:22px}
+.wfin .shb .btn{width:100%}
+</style>
+<div class="wiz" id="wiz" role="dialog" aria-modal="true" aria-label="Голосование">
+  <div class="wtop">
+    <button class="x" data-close aria-label="Закрыть">×</button>
+    <div class="wstep"><span id="wStep">Номинация <b>1</b> из 10</span><div class="wbar"><i id="wBar"></i></div></div>
+  </div>
+  <div class="wbody" id="wBody"><div>
+    <div id="wMain">
+      <div class="whead"><div class="ic" id="wIc"></div><h3 id="wT"></h3></div>
+      <p class="wdesc" id="wD"></p>
+      <div class="wlist" id="wList"></div>
+      <div class="wown" id="wOwn">
+        <div class="lbl">Предложить своего — заявку проверят организаторы</div>
+        <div class="fld"><input id="woName" maxlength="80" placeholder="Имя и фамилия" autocomplete="off" autocapitalize="words"><div class="hint" id="woNameH">Например: Алихан Серикбаев</div></div>
+        <div class="fld" id="woGroupF"><input id="woGroup" maxlength="12" placeholder="Группа, например МСХ 3.1" autocomplete="off" autocapitalize="characters"><div class="hint" id="woGroupH">Группа номинанта</div></div>
+        <button class="btn n" id="woSend">Предложить и проголосовать</button>
+        <p class="note" id="woN"></p>
+      </div>
+    </div>
+    <div class="wfin hide" id="wFin">
+      <div class="okbig">🏆</div>
+      <h3 class="chrome">Ты проголосовал во всех номинациях!</h3>
+      <p class="sub">Спасибо! Голос можно поменять, пока голосование открыто. Теперь позови группу:</p>
+      <div class="shb">
+        <a class="btn wa" data-share="wa" target="_blank" rel="noopener">Отправить в WhatsApp</a>
+        <a class="btn tg" data-share="tg" target="_blank" rel="noopener">Отправить в Telegram</a>
+        <button class="btn w" data-act="copy">Скопировать ссылку</button>
+      </div>
+    </div>
+  </div></div>
+  <div class="wfoot" id="wFoot">
+    <button class="btn g" id="wBack">←</button>
+    <button class="btn v" id="wNext" disabled>Выбери номинанта</button>
+  </div>
+</div>
+
+<!-- Админ-панель -->
+<style>
+.adm{position:fixed;inset:0;z-index:48;background:var(--bg);display:none;flex-direction:column}
+.adm.open{display:flex}
+.atop{display:flex;align-items:center;gap:12px;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;border-bottom:1px solid var(--line);max-width:1000px;width:100%;margin:0 auto}
+.atop h3{flex:1;font-size:20px}
+.atop .x{position:static}
+.abody{flex:1;overflow:auto;padding:16px;overscroll-behavior:contain}
+.abody>div{max-width:1000px;margin:0 auto}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:16px;scrollbar-width:none}
+.tab{flex:none;min-height:44px;padding:0 16px;border-radius:99px;border:1px solid #ffffff26;background:transparent;font-weight:800;cursor:pointer}
+.tab.on{background:#fff;color:#04060d}
+.tab em{font-style:normal;background:var(--bur2);color:#fff;border-radius:99px;padding:1px 8px;margin-left:6px;font-size:13px}
+.arow{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;background:#0b1533;border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:10px}
+.arow b{display:block;font-size:17px}
+.arow small{color:var(--mute)}
+.arow .warn{color:#ffd36b;font-weight:800}
+.abtns{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.abtns .btn{min-height:44px;padding:0 16px;font-size:15px}
+@media(max-width:560px){.arow{grid-template-columns:1fr}.abtns{justify-content:stretch}.abtns .btn{flex:1}}
+.agrp{margin:18px 0 8px;font:700 16px Unbounded,sans-serif;color:var(--sky)}
+.res{background:#0b1533;border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:12px}
+.res h4{margin:0 0 10px;font:700 17px Unbounded,sans-serif}
+.rr{display:grid;grid-template-columns:minmax(0,1fr) 56px;gap:10px;align-items:center;margin:8px 0}
+.rr .bar{position:relative;height:36px;border-radius:10px;background:#ffffff0c;overflow:hidden}
+.rr .bar i{position:absolute;inset:0;transform-origin:0 50%;background:linear-gradient(90deg,var(--saph),var(--sky));opacity:.45}
+.rr .bar span{position:relative;display:block;padding:7px 12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rr:first-of-type .bar i{background:linear-gradient(90deg,var(--bur2),#ff5d7d);opacity:.7}
+.rr b{text-align:right;font:800 16px Unbounded,sans-serif;font-variant-numeric:tabular-nums}
+.tg2{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#0b1533;border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:10px}
+.sw{position:relative;width:58px;height:34px;flex:none}
+.sw input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer;z-index:1}
+.sw i{position:absolute;inset:0;border-radius:99px;background:#ffffff26;transition:background .2s}
+.sw i::after{content:"";position:absolute;top:4px;left:4px;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .2s}
+.sw input:checked+i{background:var(--ok)}
+.sw input:checked+i::after{transform:translateX(24px)}
+.astat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.astat div{background:#0b1533;border:1px solid var(--line);border-radius:16px;padding:14px;text-align:center}
+.astat b{display:block;font:900 28px Unbounded,sans-serif}
+.astat span{color:var(--mute);font-size:14px}
+.ain{display:flex;gap:8px;margin-bottom:12px}
+.ain input{flex:1;min-height:48px;border-radius:14px;border:1.5px solid #ffffff26;background:#05070f;color:#fff;font:16px Manrope,sans-serif;padding:0 14px}
+.ain .btn{min-height:48px;padding:0 18px}
+.ctr .btn{max-width:360px}
+</style>
+<div class="adm" id="adm" role="dialog" aria-modal="true" aria-label="Админ-панель">
+  <div class="atop"><h3>Админ-панель</h3><button class="x" data-close aria-label="Закрыть">×</button></div>
+  <div class="abody"><div>
+    <div id="aLogin" class="ctr" style="padding-top:40px">
+      <div class="okbig">🔐</div>
+      <h3 style="padding:0;margin-bottom:10px">Вход для организаторов</h3>
+      <p class="sub" id="aLoginT">Войди через Google-аккаунт, который добавил главный организатор.</p>
+      <button class="btn w" id="aGoogle">Войти через Google</button>
+      <p class="note" id="aLoginN"></p>
+    </div>
+    <div id="aPanel" class="hide">
+      <div class="astat"><div><b id="aS1">0</b><span>на проверке</span></div><div><b id="aS2">0</b><span>одобрено</span></div><div><b id="aS3">0</b><span>проголосовали</span></div></div>
+      <div class="tabs" id="aTabs">
+        <button class="tab on" data-tab="pend">Проверка<em id="aBadge">0</em></button>
+        <button class="tab" data-tab="ok">Номинанты</button>
+        <button class="tab" data-tab="res">Результаты</button>
+        <button class="tab" data-tab="set">Настройки</button>
+        <button class="tab" data-tab="rej">Отклонённые</button>
+      </div>
+      <div id="aView"></div>
+      <p class="sub" style="margin-top:24px;text-align:center"><span id="aWho"></span> · <a href="#" id="aOut" style="color:var(--sky)">Выйти</a></p>
+    </div>
+  </div></div>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+<style>
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));z-index:80;transform:translate(-50%,160%);width:min(440px,calc(100% - 28px));background:#fff;color:#04060d;font-weight:800;text-align:center;padding:16px 20px;border-radius:18px;box-shadow:0 14px 40px #000a;transition:transform .3s;pointer-events:none}
 #toast.on{transform:translate(-50%,0)}
 </style>
+<canvas id="cf" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:90"></canvas>
 
-<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mT">
-  <div class="box">
-    <button class="x" data-close aria-label="Закрыть">×</button>
-    <div class="ic" id="mI"></div>
-    <h3 id="mT"></h3>
-    <p id="mD"></p>
-    <div class="lbl" id="mLb">Нажми на имя, чтобы проголосовать</div>
-    <div id="mL"></div>
-    <div id="mNextWrap"></div>
-    <form class="form" id="mF">
-      <div class="lbl" style="margin:0">Выдвинуть своего номинанта</div>
-      <input id="fName" maxlength="60" placeholder="Имя и фамилия" autocomplete="off">
-      <input id="fGroup" maxlength="20" placeholder="Группа, например МСХ 3.1" autocomplete="off">
-      <button class="btn n" type="submit">Добавить</button>
-    </form>
-    <button class="btn v" id="mNext" style="display:none;margin-bottom:14px">Следующая номинация →</button>
-    <p class="note" id="mN"></p>
-  </div>
-</div>
-
-<div class="modal" id="nmodal" role="dialog" aria-modal="true" aria-labelledby="nT">
-  <div class="box">
-    <button class="x" data-close aria-label="Закрыть">×</button>
-    <h3 id="nT" style="margin-top:4px">Выдвинуть номинанта</h3>
-    <p>Выбери номинацию и впиши, кого выдвигаешь.</p>
-    <form class="form" id="nF">
-      <select id="nCat" aria-label="Номинация"></select>
-      <input id="nName" maxlength="60" placeholder="Имя и фамилия" autocomplete="off">
-      <input id="nGroup" maxlength="20" placeholder="Группа, например МСХ 3.1" autocomplete="off">
-      <button class="btn n" type="submit">Добавить</button>
-    </form>
-    <p class="note" id="nN"></p>
-  </div>
-</div>
-
-<div id="toast" role="status"></div>
-<canvas id="cf" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:70"></canvas>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-
 <script>
 {
-// ===== НАСТРОЙКИ =====
-// Вставь сюда настройки из Firebase (Project settings → Your apps → Web app):
+// ===================== НАСТРОЙКИ =====================
 const FIREBASE_CONFIG = {
   apiKey: "AIzaSyBmZI4MBX7oOn5LVaYfCQWVpJVWwDBPSqs",
   authDomain: "agroawadrs.firebaseapp.com",
@@ -310,12 +532,19 @@ const FIREBASE_CONFIG = {
   messagingSenderId: "368905796111",
   appId: "1:368905796111:web:6bc656426ddd90c4dfc17a"
 };
-const SHOW_RESULTS = false;  // число голосов у номинантов скрыто
-// Запасные ссылки на Google Формы — для тех, у кого сайт не может сохранять:
-const NOMINATE_URL = "";
-const VOTE_URL = "";
+const OWNER_EMAIL = "makemny302@gmail.com"; // главный организатор — может добавлять админов
 
-const I = {
+const RULES = [
+  ["Голосуй во всех 10 номинациях","В каждой выбери одного из номинантов или предложи своего — тогда твой голос уйдёт ему."],
+  ["Один человек — один голос","Голосуй только со своего телефона. Голос можно поменять, пока голосование открыто."],
+  ["Только реальные люди","Выдвигай студентов и мастеров нашего колледжа: имя и фамилия, без кличек и выдуманных имён."],
+  ["Без оскорблений и мата","Заявки с издёвками, матом или шутками над людьми отклоняются."],
+  ["Без накруток","Голоса с нескольких устройств или «сброшенного» браузера организаторы вправе аннулировать."],
+  ["Решение организаторов окончательное","Все заявки проверяет группа МСХ 3.1. Итоги объявляются на церемонии."],
+];
+
+// ===================== ДАННЫЕ =====================
+const I={
   crown:'<path d="M3 18h18M4 8l4 4 4-7 4 7 4-4-2 10H6z"/>',
   wrench:'<path d="M14 6a4 4 0 0 0 5 5l-9 9a2 2 0 0 1-3-3l9-9a4 4 0 0 0-2-2z"/>',
   cap:'<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/>',
@@ -327,200 +556,388 @@ const I = {
   needle:'<path d="M4 20L18 6M16 4a2 2 0 1 1 4 4"/><path d="M4 14c4 0 6 2 6 6"/>'
 };
 const S="#1f4fd8",B="#a3163c",K="#3aa8e6";
-const NOMS = [
+const NOMS=[
   {id:"king",t:"Агро Кинг",d:"Король колледжа: харизма, уважение и стиль.",i:"crown",c:S,royal:"k"},
   {id:"queen",t:"Агро Квин",d:"Королева колледжа: красота, обаяние и характер.",i:"crown",c:B,royal:"q"},
-  {id:"master",t:"Мастер года",d:"Мастер производственного обучения, которого уважают все.",i:"wrench",c:S},
+  {id:"master",t:"Мастер года",d:"Мастер производственного обучения, которого уважают все.",i:"wrench",c:S,noGroup:1},
   {id:"student",t:"Студент года",d:"Учёба, активность и вклад в жизнь колледжа.",i:"cap",c:K},
-  {id:"couple",t:"Пара года",d:"Самая красивая и крепкая пара колледжа. Впиши оба имени.",i:"heart",c:B},
+  {id:"couple",t:"Пара года",d:"Самая красивая и крепкая пара колледжа.",i:"heart",c:B,couple:1},
   {id:"show",t:"Выступление года",d:"Лучший номер на сцене: песня, танец, сценка.",i:"mic",c:S},
   {id:"mech",t:"Механизатор года",d:"Лучший за рулём и под капотом трактора.",i:"tractor",c:K},
   {id:"chef",t:"Повар-кондитер года",d:"Тот, чьи блюда и торты хочется заказать ещё.",i:"chef",c:B},
   {id:"weld",t:"Сварщик года",d:"Самый ровный шов и золотые руки.",i:"spark",c:S},
   {id:"sew",t:"Швея года",d:"Лучшие работы, крой и строчка.",i:"needle",c:K},
 ];
+const NI=Object.fromEntries(NOMS.map((x,i)=>[x.id,i]));
+
+// ===================== УТИЛИТЫ =====================
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const icon=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${I[k]}</svg>`;
-const ini=s=>String(s).trim().split(/\s+/).map(w=>w[0]||"").slice(0,2).join("").toUpperCase();
-const word=n=>n%10==1&&n%100!=11?"номинант":(n%10>=2&&n%10<=4&&(n%100<10||n%100>=20))?"номинанта":"номинантов";
-const vword=n=>n%10==1&&n%100!=11?"голос":(n%10>=2&&n%10<=4&&(n%100<10||n%100>=20))?"голоса":"голосов";
+const ini=s=>String(s).replace(/\s+и\s+/," ").trim().split(/\s+/).map(w=>w[0]||"").slice(0,2).join("").toUpperCase();
+const plural=(n,a,b,c)=>n%10==1&&n%100!=11?a:(n%10>=2&&n%10<=4&&(n%100<10||n%100>=20))?b:c;
+let tT;const toast=m=>{const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(tT);tT=setTimeout(()=>t.classList.remove("on"),3000)};
+const ls={get:k=>{try{return localStorage.getItem(k)}catch(_){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(_){}}};
+const ago=t=>{const m=Math.round((Date.now()-t)/60000);return m<1?"только что":m<60?m+" мин назад":m<1440?Math.round(m/60)+" ч назад":Math.round(m/1440)+" дн назад"};
 
-// состояние
-let db=null, uid=null, owner=false, canWrite=null, ready=false;
-let nominees=[];      // {id,cat,name,group}
-let votes={};         // uid -> {cat: nomineeId}
-let cur=null, lastFocus=null;
-
-const card=(x,i)=>`<button class="card rv${x.royal?" "+x.royal:""}" data-i="${i}" data-id="${x.id}" style="--c:${x.royal?"#8fd6ff":x.c}"><span class="done">✓ Голос отдан</span>
-  ${x.royal?`<svg class="crown" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5" stroke-linejoin="round">${I.crown}</svg>`:`<div class="ic">${icon(x.i)}</div>`}
-  <h3>${x.t}</h3><p>${x.d}</p><div class="go" data-go-for="${x.id}">Открыть →</div></button>`;
-$("royal").innerHTML=NOMS.map((x,i)=>x.royal?card(x,i):"").join("");
-$("grid").innerHTML=NOMS.map((x,i)=>x.royal?"":card(x,i)).join("");
-const tk=NOMS.map(x=>`<span>${x.t}</span>`).join(""); $("tick").innerHTML=tk+tk;
-$("nCat").innerHTML=`<option value="">Выбери номинацию</option>`+NOMS.map(x=>`<option value="${x.id}">${x.t}</option>`).join("");
-
-const toast=msg=>{const t=$("toast");t.textContent=msg;t.classList.add("on");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("on"),3200)};
-const counts=()=>{const c={};for(const v of Object.values(votes))for(const k in v)c[v[k]]=(c[v[k]]||0)+1;return c};
-
-const renderStats=()=>{
-  $("sNom").textContent=nominees.length;
-  $("sVot").textContent=Object.keys(votes).length;
-  const mine=uid&&votes[uid]?votes[uid]:{}, ids=new Set(nominees.map(n=>n.id));
-  const n=NOMS.filter(x=>mine[x.id]&&ids.has(mine[x.id])).length, p=Math.round(n/NOMS.length*100);
-  $("pTxt").textContent=n===NOMS.length?"Ты проголосовал во всех номинациях 🔥":`Ты проголосовал в ${n} из ${NOMS.length}`;
-  $("pPct").textContent=p+"%"; $("pBar").style.width=p+"%"; $("pg").classList.toggle("full",n===NOMS.length);
-  document.querySelectorAll(".card[data-id]").forEach(c=>c.classList.toggle("voted",!!(mine[c.dataset.id]&&ids.has(mine[c.dataset.id]))));
-};
-const renderCards=()=>{
-  renderStats();
-  document.querySelectorAll("[data-go-for]").forEach(el=>{
-    const n=nominees.filter(x=>x.cat===el.dataset.goFor).length;
-    el.textContent=n?`${n} ${word(n)} · голосовать →`:"Выдвинуть первым →";
-  });
-};
-
-const renderModal=()=>{
-  if(cur===null) return;
-  const x=NOMS[cur], list=nominees.filter(n=>n.cat===x.id), c=counts(), mine=uid&&votes[uid]?votes[uid][x.id]:null;
-  const total=list.reduce((s,n)=>s+(c[n.id]||0),0);
-  $("mLb").style.display=list.length?"":"none";
-  if(!ready){$("mL").innerHTML=`<div class="empty">Загружаем номинантов…</div>`;return}
-  $("mL").innerHTML=list.length?`<div class="list">${list.map(n=>{
-    const v=c[n.id]||0, w=SHOW_RESULTS&&total?Math.round(v/total*100):0;
-    return `<button class="opt${mine===n.id?" me":""}" data-vote="${esc(n.id)}">
-      <span class="bar" style="width:${w}%"></span>
-      <span class="av">${esc(ini(n.name))}</span>
-      <span class="who"><b>${esc(n.name)}</b><small>${esc(n.group||"")}</small>${mine===n.id?`<div class="ok">✓ Твой голос</div>`:""}</span>
-      ${SHOW_RESULTS?`<span class="cnt">${v}</span>`:""}
-    </button>`}).join("")}</div>`:`<div class="empty">Номинантов пока нет. Выдвини первым!</div>`;
-};
-
-const open=i=>{
-  cur=i; const x=NOMS[i];
-  $("mI").innerHTML=icon(x.i); $("mI").style.background=x.c;
-  $("mT").textContent=x.t; $("mD").textContent=x.d; $("mN").textContent=""; $("mNext").style.display="none";
-  renderModal(); if(uid&&votes[uid]&&votes[uid][x.id]) showNext(); lastFocus=document.activeElement; $("modal").classList.add("open"); $("modal").querySelector(".x").focus();
-};
-const closeAll=()=>{document.querySelectorAll(".modal.open").forEach(m=>m.classList.remove("open"));cur=null;lastFocus&&lastFocus.focus()};
-
-const noStore=()=>"Голосование ещё не подключено — скоро откроем!";
-
-const addNominee=async(cat,name,group,noteEl)=>{
-  name=name.trim().replace(/\s+/g," "); group=group.trim();
-  if(!cat){noteEl.textContent="Выбери номинацию";return false}
-  if(name.length<2){noteEl.textContent="Впиши имя";return false}
-  if(!db||canWrite===false){
-    if(NOMINATE_URL){const a=document.createElement("a");a.href=NOMINATE_URL;a.target="_blank";a.rel="noopener";a.click();return false}
-    noteEl.textContent=noStore();return false;
+// ===================== ПРОВЕРКА ИМЁН =====================
+const L="А-Яа-яЁёӘәҒғҚқҢңӨөҰұҮүҺһІіA-Za-z";
+const VOW=/[аеёиоуыэюяәөұүіaeiouy]/i;
+const BADW=/(ху[йеёия]|п[иі]зд|еба[нлтш]|ёб|ебу|ебл|бля[дт]|муда[кч]|пид[оа]р|шлюх|залуп|гандон|долбо|дебил|чмо|жоп|говн|секс|чурк|сучк|сука)/i;
+const fixCase=s=>s.trim().replace(/\s+/g," ").split(" ").map(w=>w==="и"?w:w.split("-").map(p=>p?p[0].toUpperCase()+p.slice(1).toLowerCase():p).join("-")).join(" ");
+function checkWord(w){
+  if(!new RegExp("^["+L+"]+(-["+L+"]+)?$").test(w)) return "Только буквы — без цифр, точек и смайликов";
+  if(w.replace("-","").length<2) return "Слишком короткое слово";
+  if(w.length>20) return "Слишком длинное слово";
+  if(/(.)\1\1/i.test(w)) return "Похоже на опечатку: три одинаковые буквы подряд";
+  if(!VOW.test(w)) return "Похоже на набор букв";
+  if(/[бвгджзйклмнпрстфхцчшщъьғқңһbcdfghjklmnpqrstvwxz]{4,}/i.test(w)) return "Похоже на набор букв";
+  if(/(..)\1\1/i.test(w)) return "Похоже на набор букв";
+  const v=(w.match(/[аеёиоуыэюяәөұүіaeiouy]/gi)||[]).length/w.length;
+  if(w.length>=4&&(v<.2||v>.75)) return "Похоже на набор букв";
+  return null;
+}
+function checkName(raw,couple){
+  const s=fixCase(raw);
+  if(!s) return {e:"Впиши имя и фамилию"};
+  if(BADW.test(s.replace(/\s/g,""))) return {e:"Без мата и оскорблений, пожалуйста"};
+  if(/[a-z]/i.test(s)&&/[а-яё]/i.test(s)) return {e:"Пиши одной раскладкой — русскими или латинскими буквами"};
+  const parts=couple?s.split(/\s+и\s+|\s*\+\s*|\s*,\s*/):[s];
+  if(couple&&parts.length!==2) return {e:"Впиши двоих через «и»: Имя Фамилия и Имя Фамилия"};
+  for(const p of parts){
+    const w=p.split(" ").filter(Boolean);
+    if(w.length<2) return {e:couple?"У каждого нужны имя и фамилия":"Нужны имя и фамилия, например: Алихан Серикбаев"};
+    if(w.length>3) return {e:"Слишком много слов — только имя и фамилия"};
+    for(const x of w){const e=checkWord(x);if(e) return {e}}
   }
-  try{
-    await db.collection("nominees").add({cat,name,group,by:uid||"",at:Date.now()});
-    toast("Номинант добавлен!"); noteEl.textContent=""; return true;
-  }catch(e){
-    if(e&&e.code==="permission-denied"){canWrite=false;noteEl.textContent=noStore()}
-    else noteEl.textContent="Не получилось сохранить, попробуй ещё раз";
-    return false;
+  return {v:couple?parts.join(" и "):s};
+}
+function checkGroup(raw,need){
+  const g=raw.trim().toUpperCase().replace(/\s+/g," ").replace(/,/g,".");
+  if(!g) return need?{e:"Впиши группу, например МСХ 3.1"}:{v:""};
+  if(!/^[А-ЯЁӘҒҚҢӨҰҮҺІA-Z]{1,6}[ -]?\d{1,2}([.\-]\d{1,2})?$/.test(g)) return {e:"Формат группы: буквы и цифры, например МСХ 3.1"};
+  return {v:g};
+}
+const liveCheck=(inp,hint,fn,okText)=>{const go=()=>{if(!inp.value.trim()){inp.classList.remove("bad","good");hint.className="hint";hint.textContent=hint.dataset.def;return}const r=fn();inp.classList.toggle("bad",!!r.e);inp.classList.toggle("good",!r.e);hint.className="hint "+(r.e?"bad":"good");hint.textContent=r.e||okText};inp.addEventListener("input",go);inp.addEventListener("blur",()=>{if(inp.value.trim()){const r=fn();if(r.v!==undefined&&!r.e&&inp.value!==r.v) inp.value=r.v}go()});return go};
+
+// ===================== ЗВУК И МУЗЫКА =====================
+let AC=null,master=null,musicOn=false,musicT=null,nextT=0,step=0,musGain=null;
+const ac=()=>{if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C) return null;AC=new C();master=AC.createGain();master.gain.value=.9;master.connect(AC.destination);musGain=AC.createGain();musGain.gain.value=0;musGain.connect(master)}if(AC.state==="suspended")AC.resume();return AC};
+const sfxOn=()=>ls.get("sfx")!=="0";
+function tone(f,t,d,type,vol,dest,slide){const a=AC;const o=a.createOscillator(),g=a.createGain();o.type=type||"sine";o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(dest||master);o.start(t);o.stop(t+d+.05)}
+const sfx={
+  tap(){if(!sfxOn()||!ac())return;tone(880,AC.currentTime,.06,"triangle",.07)},
+  pick(){if(!sfxOn()||!ac())return;const t=AC.currentTime;tone(660,t,.12,"triangle",.12);tone(990,t+.06,.16,"triangle",.1)},
+  win(){if(!sfxOn()||!ac())return;const t=AC.currentTime;[523,659,784,1047].forEach((f,i)=>tone(f,t+i*.09,.35,"triangle",.12));tone(1568,t+.36,.6,"sine",.06)},
+  err(){if(!sfxOn()||!ac())return;tone(220,AC.currentTime,.18,"square",.05,null,150)},
+  open(){if(!sfxOn()||!ac())return;tone(400,AC.currentTime,.2,"sine",.06,null,800)}
+};
+// своя фоновая музыка: мягкие аккорды + бит, 92 BPM
+const CH=[[57,60,64,69],[53,57,60,65],[48,52,55,60],[55,59,62,67]];
+const mf=n=>440*Math.pow(2,(n-69)/12);
+function schedule(){
+  const a=AC,spb=60/92/2;
+  while(nextT<a.currentTime+.25){
+    const bar=Math.floor(step/16)%4,s=step%16,t=nextT,ch=CH[bar];
+    if(s===0){for(const n of ch){for(const dt of [-6,6]){const o=a.createOscillator(),g=a.createGain(),f=a.createBiquadFilter();o.type="sawtooth";o.frequency.value=mf(n);o.detune.value=dt;f.type="lowpass";f.frequency.value=900;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.022,t+.6);g.gain.linearRampToValueAtTime(.0001,t+spb*16);o.connect(f);f.connect(g);g.connect(musGain);o.start(t);o.stop(t+spb*16+.1)}}
+      tone(mf(ch[0]-24),t,spb*7,"sine",.16,musGain)}
+    if(s===8) tone(mf(ch[0]-24),t,spb*7,"sine",.12,musGain);
+    if(s%4===0) tone(150,t,.25,"sine",.32,musGain,45);
+    if(s%4===2){const b=a.createBufferSource(),buf=a.createBuffer(1,a.sampleRate*.04,a.sampleRate),d=buf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length);b.buffer=buf;const hp=a.createBiquadFilter(),g=a.createGain();hp.type="highpass";hp.frequency.value=7000;g.gain.value=.05;b.connect(hp);hp.connect(g);g.connect(musGain);b.start(t)}
+    if(s%2===0&&[0,3,6,10,12,14].includes(s)){const n=ch[[0,1,2,3,2,1][[0,3,6,10,12,14].indexOf(s)]]+12;tone(mf(n),t,.35,"triangle",.04,musGain)}
+    nextT+=spb;step++;
   }
-};
+}
+function setMusic(on){
+  if(!ac()) return;
+  musicOn=on;ls.set("music",on?"1":"0");$("mus").classList.toggle("on",on);$("mus").classList.remove("hint");
+  const t=AC.currentTime;musGain.gain.cancelScheduledValues(t);musGain.gain.setValueAtTime(musGain.gain.value,t);musGain.gain.linearRampToValueAtTime(on?.8:0,t+(on?1.5:.4));
+  if(on&&!musicT){nextT=AC.currentTime+.1;musicT=setInterval(schedule,100)}
+  if(!on&&musicT){setTimeout(()=>{if(!musicOn){clearInterval(musicT);musicT=null}},500)}
+}
+$("mus").addEventListener("click",()=>setMusic(!musicOn));
+if(ls.get("music")!=="0") setTimeout(()=>{if(!musicOn)$("mus").classList.add("hint")},2500);
+document.addEventListener("pointerdown",()=>{if(ls.get("music")==="1"&&!musicOn) setMusic(true)},{once:true});
+document.addEventListener("click",e=>{const t=e.target.closest("button,a,label");if(t&&!t.matches(".opt,.cat,.mus"))sfx.tap()},true);
 
-let voting=false;
-const vote=async nid=>{
-  const x=NOMS[cur];
-  if(!db||!uid||canWrite===false){
-    if(VOTE_URL){const a=document.createElement("a");a.href=VOTE_URL;a.target="_blank";a.rel="noopener";a.click();return}
-    $("mN").textContent=noStore();return;
-  }
-  if(voting) return; voting=true;
-  const picks={...(votes[uid]||{})};
-  if(picks[x.id]===nid){voting=false;return}
-  picks[x.id]=nid;
-  try{ await db.doc("votes/"+uid).set({picks,at:Date.now()}); toast("Голос принят! 🔥"); boom(); showNext(); }
-  catch(e){ $("mN").textContent=e&&e.code==="permission-denied"?noStore():"Не получилось, попробуй ещё раз"; }
-  voting=false;
-};
-
-
-// события
-document.addEventListener("click",e=>{
-  const v=e.target.closest("[data-vote]"); if(v){vote(v.dataset.vote);return}
-  const c=e.target.closest(".card"); if(c){open(+c.dataset.i);return}
-  if(e.target.closest("[data-close]")||e.target.classList.contains("modal")){closeAll();return}
-  const g=e.target.closest("[data-go]"); if(!g) return;
-  if(g.dataset.go==="nom"){ $("nN").textContent=""; lastFocus=g; $("nmodal").classList.add("open"); $("nCat").focus(); }
-  else{ document.getElementById("noms").scrollIntoView({behavior:"smooth"}); toast("Нажми на номинацию и выбери человека"); }
-});
-addEventListener("keydown",e=>{if(e.key==="Escape")closeAll()});
-$("mF").addEventListener("submit",async e=>{
-  e.preventDefault(); const ok=await addNominee(NOMS[cur].id,$("fName").value,$("fGroup").value,$("mN"));
-  if(ok){$("fName").value="";$("fGroup").value=""}
-});
-$("nF").addEventListener("submit",async e=>{
-  e.preventDefault(); const ok=await addNominee($("nCat").value,$("nName").value,$("nGroup").value,$("nN"));
-  if(ok){$("nName").value="";$("nGroup").value="";const i=NOMS.findIndex(x=>x.id===$("nCat").value);$("nmodal").classList.remove("open");open(i)}
-});
-
-const showNext=()=>{
-  const mine=(uid&&votes[uid])||{};
-  let j=-1; for(let k=1;k<=NOMS.length;k++){const t=(cur+k)%NOMS.length; if(!mine[NOMS[t].id]){j=t;break}}
-  const b=$("mNext");
-  if(j<0||j===cur){b.style.display="none";return}
-  b.textContent="Дальше: "+NOMS[j].t+" →"; b.dataset.j=j; b.style.display="flex";
-  $("mNextWrap").appendChild(b);
-};
-$("mNext").addEventListener("click",e=>{e.stopPropagation();const j=+$("mNext").dataset.j;$("mNext").style.display="none";open(j)});
-
-// конфетти
+// ===================== КОНФЕТТИ =====================
 const cv=$("cf"),cx=cv.getContext("2d");let parts=[],raf=0;
 const fit=()=>{cv.width=innerWidth*devicePixelRatio;cv.height=innerHeight*devicePixelRatio};fit();addEventListener("resize",fit);
-const boom=()=>{
+function boom(n){
   if(matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const cols=["#ffffff","#1f4fd8","#a3163c","#8fd6ff","#4c86ff","#ff9db7"],d=devicePixelRatio;
-  for(let i=0;i<140;i++) parts.push({x:cv.width/2,y:cv.height*.55,vx:(Math.random()-.5)*18*d,vy:(-Math.random()*16-6)*d,s:(4+Math.random()*6)*d,r:Math.random()*6,vr:(Math.random()-.5)*.4,c:cols[i%cols.length],l:0});
-  if(!raf) loop();
-};
-const loop=()=>{
+  for(let i=0;i<(n||120);i++) parts.push({x:cv.width/2,y:cv.height*.6,vx:(Math.random()-.5)*18*d,vy:(-Math.random()*15-6)*d,s:(4+Math.random()*6)*d,r:Math.random()*6,vr:(Math.random()-.5)*.4,c:cols[i%cols.length],l:0});
+  if(!raf) raf=requestAnimationFrame(loop);
+}
+function loop(){
   cx.clearRect(0,0,cv.width,cv.height);
-  parts=parts.filter(p=>p.l<160&&p.y<cv.height+40);
+  parts=parts.filter(p=>p.l<150&&p.y<cv.height+40);
   for(const p of parts){p.l++;p.vy+=.45*devicePixelRatio;p.vx*=.985;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillStyle=p.c;cx.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);cx.restore()}
   raf=parts.length?requestAnimationFrame(loop):0;
-};
+}
+
+// ===================== СОСТОЯНИЕ =====================
+const st={uid:null,user:null,admin:false,owner:false,noms:[],picks:{},voters:0,set:{nominate:true,voting:true,reveal:false,winners:{}},ready:false,all:[],allVotes:{},admins:[]};
+let db=null,unsubUser=[],unsubAdmin=[];
+
+// ===================== ОТРИСОВКА СТРАНИЦЫ =====================
+const card=(x,i)=>`<button class="card${x.royal?" "+x.royal:""}" data-i="${i}" data-id="${x.id}" style="--c:${x.royal?"#8fd6ff":x.c}"><span class="done">✓ Голос отдан</span>
+  ${x.royal?`<svg class="crown" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5" stroke-linejoin="round">${I.crown}</svg>`:`<div class="ic">${icon(x.i)}</div>`}
+  <h3>${x.t}</h3><p>${x.d}</p><div class="go" data-go="${x.id}">Открыть →</div></button>`;
+$("royal").innerHTML=NOMS.map((x,i)=>x.royal?card(x,i):"").join("");
+$("grid").innerHTML=NOMS.map((x,i)=>x.royal?"":card(x,i)).join("");
+const tk=NOMS.map(x=>`<span>${x.t}</span>`).join("");$("tick").innerHTML=tk+tk;
+$("rulesList").innerHTML=RULES.map(r=>`<li><div><b>${r[0]}</b><span>${r[1]}</span></div></li>`).join("");
+$("miniRules").innerHTML=RULES.map((r,i)=>`<li data-n="${i+1}"><span><b>${r[0]}.</b> ${r[1]}</span></li>`).join("");
+$("spark").innerHTML=Array.from({length:18},(_,i)=>`<i style="left:${(i*53)%100}%;top:${(i*37)%90+5}%;animation-delay:${(i*.7)%4}s"></i>`).join("");
+const io=("IntersectionObserver" in window)?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{threshold:.3}):null;
+document.querySelectorAll(".card").forEach(c=>io&&io.observe(c));
+
+const votedCount=()=>NOMS.filter(x=>st.picks[x.id]).length;
+function renderPage(){
+  $("sNom").textContent=st.ready?st.noms.length:"–";
+  $("sVot").textContent=st.ready?st.voters:"–";
+  const n=votedCount(),p=n/NOMS.length;
+  $("pTxt").textContent=n===NOMS.length?"Ты проголосовал во всех номинациях 🔥":`Ты проголосовал в ${n} из ${NOMS.length}`;
+  $("pPct").textContent=Math.round(p*100)+"%";$("pBar").style.transform=`scaleX(${p})`;$("pg").classList.toggle("full",n===NOMS.length);
+  document.querySelectorAll(".card[data-id]").forEach(c=>{const id=c.dataset.id,cnt=st.noms.filter(x=>x.cat===id).length;c.classList.toggle("voted",!!st.picks[id]);c.querySelector(".go").textContent=st.picks[id]?"Изменить голос →":cnt?`${cnt} ${plural(cnt,"номинант","номинанта","номинантов")} · голосовать →`:"Выдвинуть первым →"});
+  const s=st.set,ph=$("phase");
+  ph.classList.toggle("off",!s.voting&&!s.nominate);
+  $("phaseT").textContent=s.reveal?"Итоги объявлены":s.voting&&s.nominate?"Идёт выдвижение и голосование":s.voting?"Идёт голосование":s.nominate?"Идёт выдвижение":"Голосование закрыто";
+  const w=s.winners||{},has=s.reveal&&Object.keys(w).length;
+  $("win").classList.toggle("hide",!has);
+  if(has) $("wgrid").innerHTML=NOMS.filter(x=>w[x.id]).map(x=>`<div class="wc"><small>${x.t}</small><b>${esc(w[x.id].name)}</b><span>${esc(w[x.id].group||"")}</span></div>`).join("");
+}
+
+// ===================== ОКНА =====================
+let stack=[],lastFocus=null;
+function openOv(el){lastFocus=document.activeElement;el.classList.add("open");stack.push(el);document.body.style.overflow="hidden";sfx.open();const f=el.querySelector(".x");f&&f.focus({preventScroll:true})}
+function closeOv(el){el=el||stack[stack.length-1];if(!el)return;el.classList.remove("open");stack=stack.filter(x=>x!==el);if(!stack.length){document.body.style.overflow="";if(location.hash==="#admin")history.replaceState(null,"",location.pathname+location.search)}lastFocus&&lastFocus.focus&&lastFocus.focus({preventScroll:true})}
+document.addEventListener("click",e=>{
+  const c=e.target.closest("[data-close]");if(c){closeOv(c.closest(".ov,.wiz,.adm"));return}
+  if(e.target.classList.contains("ov")){closeOv(e.target);return}
+  const a=e.target.closest("[data-act]");if(a){const k=a.dataset.act;if(k==="vote")startVote(0);else if(k==="nom")startNom();else if(k==="copy")copyLink();return}
+  const cd=e.target.closest(".card");if(cd){startVote(+cd.dataset.i,true);return}
+});
+addEventListener("keydown",e=>{if(e.key==="Escape"&&stack.length)closeOv()});
+
+// согласие с правилами
+const agreed=()=>ls.get("agreed")==="1";
+let afterAgree=null;
+function needAgree(fn){if(agreed()){fn();return}afterAgree=fn;$("agChk").checked=false;$("agBox").classList.remove("on");$("agGo").disabled=true;openOv($("ovAgree"))}
+$("agChk").addEventListener("change",()=>{$("agGo").disabled=!$("agChk").checked;$("agBox").classList.toggle("on",$("agChk").checked);if($("agChk").checked)sfx.pick()});
+$("agGo").addEventListener("click",()=>{ls.set("agreed","1");closeOv($("ovAgree"));if(ls.get("music")!=="0"&&!musicOn)setMusic(true);const f=afterAgree;afterAgree=null;f&&f()});
 
 // поделиться
-const url=location.href.split("#")[0], msg="Голосуй за лучших в AGRO AWARDS — премии нашего колледжа! ";
-$("shWa").href="https://wa.me/?text="+encodeURIComponent(msg+url);
-$("shTg").href="https://t.me/share/url?url="+encodeURIComponent(url)+"&text="+encodeURIComponent(msg);
-$("shCp").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(url);toast("Ссылка скопирована!")}catch(_){toast(url)}});
+const url=location.origin+location.pathname,msg="Голосуй за лучших в AGRO AWARDS — премии нашего колледжа! ";
+document.querySelectorAll("[data-share]").forEach(a=>a.href=a.dataset.share==="wa"?"https://wa.me/?text="+encodeURIComponent(msg+url):"https://t.me/share/url?url="+encodeURIComponent(url)+"&text="+encodeURIComponent(msg));
+async function copyLink(){try{await navigator.clipboard.writeText(url);toast("Ссылка скопирована!")}catch(_){toast(url)}}
 
-// плавное появление
-const io=("IntersectionObserver" in window)?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{threshold:.12}):null;
-const reveal=()=>document.querySelectorAll(".rv:not(.in)").forEach(el=>io?io.observe(el):el.classList.add("in"));
-document.querySelectorAll(".step").forEach(el=>el.classList.add("rv"));
-reveal();
+// ===================== ВЫДВИЖЕНИЕ =====================
+let nmCat=null;
+$("nmCats").innerHTML=NOMS.map(x=>`<button class="cat" data-cat="${x.id}"><span class="ic" style="background:${x.c}">${icon(x.i)}</span>${x.t}</button>`).join("");
+$("nmNameH").dataset.def=$("nmNameH").textContent;$("nmGroupH").dataset.def=$("nmGroupH").textContent;
+function setNmCat(id){nmCat=id;document.querySelectorAll("#nmCats .cat").forEach(b=>b.classList.toggle("sel",b.dataset.cat===id));const x=NOMS[NI[id]];
+  $("nmName").placeholder=x.couple?"Имя Фамилия и Имя Фамилия":"Имя и фамилия";$("nmNameH").dataset.def=x.couple?"Например: Алихан Серикбаев и Дана Касымова":"Например: Алихан Серикбаев";
+  $("nmGroupF").classList.toggle("hide",!!x.noGroup);nmNameChk();nmGroupChk()}
+$("nmCats").addEventListener("click",e=>{const b=e.target.closest(".cat");if(b){setNmCat(b.dataset.cat);sfx.pick()}});
+const nmNameChk=liveCheck($("nmName"),$("nmNameH"),()=>checkName($("nmName").value,nmCat&&NOMS[NI[nmCat]].couple),"Отлично ✓");
+const nmGroupChk=liveCheck($("nmGroup"),$("nmGroupH"),()=>checkGroup($("nmGroup").value,true),"Отлично ✓");
+function startNom(cat){needAgree(()=>{$("nmForm").classList.remove("hide");$("nmDone").classList.add("hide");$("nmN").textContent="";if(cat)setNmCat(cat);openOv($("ovNom"))})}
+async function submitNominee(cat,rawName,rawGroup,noteEl){
+  const x=NOMS[NI[cat]];
+  if(!st.set.nominate){noteEl.textContent="Выдвижение сейчас закрыто";sfx.err();return null}
+  const n=checkName(rawName,x.couple);if(n.e){noteEl.textContent=n.e;sfx.err();return null}
+  const g=x.noGroup?{v:checkGroup(rawGroup,false).v||""}:checkGroup(rawGroup,true);if(g.e){noteEl.textContent=g.e;sfx.err();return null}
+  const dup=st.noms.find(m=>m.cat===cat&&m.name.toLowerCase()===n.v.toLowerCase());
+  if(dup) return {dup};
+  if(!db||!st.uid){noteEl.textContent="Нет связи с сервером. Проверь интернет и обнови страницу";return null}
+  const mine=+(ls.get("nomCount")||0);if(mine>=15){noteEl.textContent="Ты уже отправил много заявок — дождись проверки";return null}
+  try{const ref=db.collection("nominees").doc();await ref.set({cat,name:n.v,group:g.v||"",by:st.uid,at:Date.now(),status:"pending"});ls.set("nomCount",mine+1);return {id:ref.id,name:n.v}}
+  catch(e){console.error(e);noteEl.textContent=e.code==="permission-denied"?"Заявка не прошла проверку — проверь имя и группу":"Не получилось отправить, попробуй ещё раз";sfx.err();return null}
+}
+$("nmSend").addEventListener("click",async()=>{
+  if(!nmCat){$("nmN").textContent="Сначала выбери номинацию";sfx.err();return}
+  $("nmSend").disabled=true;const r=await submitNominee(nmCat,$("nmName").value,$("nmGroup").value,$("nmN"));$("nmSend").disabled=false;
+  if(!r) return;
+  if(r.dup){$("nmN").textContent="Такой номинант уже есть — просто проголосуй за него";return}
+  $("nmDoneT").textContent=`«${r.name}» — ${NOMS[NI[nmCat]].t}. Как только организаторы одобрят заявку, номинант появится в списке.`;
+  $("nmForm").classList.add("hide");$("nmDone").classList.remove("hide");$("nmName").value="";$("nmGroup").value="";nmNameChk();nmGroupChk();sfx.win();boom(80);
+});
 
-renderCards();
+// ===================== ПОШАГОВОЕ ГОЛОСОВАНИЕ =====================
+let wi=0,single=false,saving=false;
+$("woNameH").dataset.def=$("woNameH").textContent;$("woGroupH").dataset.def=$("woGroupH").textContent;
+const woNameChk=liveCheck($("woName"),$("woNameH"),()=>checkName($("woName").value,NOMS[wi].couple),"Отлично ✓");
+const woGroupChk=liveCheck($("woGroup"),$("woGroupH"),()=>checkGroup($("woGroup").value,true),"Отлично ✓");
+function startVote(i,one){needAgree(()=>{
+  if(!st.set.voting){toast(st.set.reveal?"Итоги уже объявлены 🏆":"Голосование сейчас закрыто");return}
+  single=!!one;wi=i;
+  if(!one){const f=NOMS.findIndex(x=>!st.picks[x.id]);wi=f<0?0:f}
+  $("wFin").classList.add("hide");$("wMain").classList.remove("hide");$("wFoot").classList.remove("hide");
+  renderWiz();openOv($("wiz"));
+})}
+function renderWiz(reset=true){
+  const x=NOMS[wi],done=votedCount();
+  $("wStep").innerHTML=`Номинация <b>${wi+1}</b> из ${NOMS.length} · проголосовано <b>${done}</b>`;
+  $("wBar").style.transform=`scaleX(${done/NOMS.length})`;
+  $("wIc").innerHTML=icon(x.i);$("wIc").style.background=x.c;$("wT").textContent=x.t;$("wD").textContent=x.d;
+  const list=st.noms.filter(n=>n.cat===x.id),pick=st.picks[x.id];
+  const pend=pick&&!list.some(n=>n.id===pick)?st.myPend[pick]:null;
+  let h=!st.ready?`<div class="wempty">Загружаем номинантов…</div>`:list.length?"":`<div class="wempty">Номинантов пока нет — предложи своего ниже 👇</div>`;
+  h+=list.map(n=>`<button class="opt${pick===n.id?" me":""}" data-pick="${esc(n.id)}"><span class="av">${esc(ini(n.name))}</span><span class="who"><b>${esc(n.name)}</b><small>${esc(n.group||"")}</small></span><span class="chk">${pick===n.id?"✓":""}</span></button>`).join("");
+  if(pend) h+=`<div class="opt pend me"><span class="av">⏳</span><span class="who"><b>${esc(pend.name)}</b><small>Твоя заявка на проверке — голос уже за ним</small></span><span class="chk">✓</span></div>`;
+  h+=`<button class="opt own" id="ownBtn"><span class="av">＋</span><span class="who"><b>Предложить своего</b><small>Нет нужного человека? Впиши его</small></span></button>`;
+  $("wList").innerHTML=h;
+  if(reset){$("wOwn").classList.remove("open");$("woN").textContent="";
+  $("woName").placeholder=x.couple?"Имя Фамилия и Имя Фамилия":"Имя и фамилия";$("woNameH").dataset.def=x.couple?"Например: Алихан Серикбаев и Дана Касымова":"Например: Алихан Серикбаев";
+  $("woGroupF").classList.toggle("hide",!!x.noGroup);woNameChk();woGroupChk();}
+  $("wBack").disabled=single?false:wi===0;$("wBack").textContent=single?"Все номинации":"←";
+  const all=done===NOMS.length;
+  $("wNext").disabled=!pick;
+  $("wNext").textContent=!pick?"Выбери номинанта":single?"Готово ✓":all?"Завершить 🏆":"Дальше →";
+  if(reset)$("wBody").scrollTop=0;
+}
+async function savePick(cat,id){
+  if(!db||!st.uid){toast("Нет связи с сервером, обнови страницу");return false}
+  const picks={...st.picks,[cat]:id};
+  try{await db.doc("votes/"+st.uid).set({picks,at:Date.now(),agreed:true});st.picks=picks;
+    if(!ls.get("counted:"+st.uid)){try{await db.doc("stats/voters").update({list:firebase.firestore.FieldValue.arrayUnion(st.uid)})}catch(_){try{await db.doc("stats/voters").set({list:[st.uid]})}catch(e2){}}ls.set("counted:"+st.uid,"1")}
+    return true}
+  catch(e){console.error(e);toast(e.code==="permission-denied"?(st.set.voting?"Голос не сохранился, обнови страницу":"Голосование закрыто"):"Не получилось сохранить, попробуй ещё раз");sfx.err();return false}
+}
+$("wList").addEventListener("click",async e=>{
+  if(e.target.closest("#ownBtn")){$("wOwn").classList.add("open");$("woName").focus();setTimeout(()=>$("wOwn").scrollIntoView({behavior:"smooth",block:"center"}),50);return}
+  const b=e.target.closest("[data-pick]");if(!b||saving)return;
+  const cat=NOMS[wi].id,id=b.dataset.pick;
+  document.querySelectorAll("#wList .opt").forEach(o=>{o.classList.toggle("me",o===b);const c=o.querySelector(".chk");if(c)c.textContent=o===b?"✓":""});
+  sfx.pick();saving=true;const ok=await savePick(cat,id);saving=false;
+  if(ok){renderPage();boom(40);renderWiz();if(!single)setTimeout(()=>{if($("wiz").classList.contains("open")&&NOMS[wi].id===cat)goNext()},650)}
+  else renderWiz();
+});
+$("woSend").addEventListener("click",async()=>{
+  const x=NOMS[wi];$("woSend").disabled=true;
+  const r=await submitNominee(x.id,$("woName").value,$("woGroup").value,$("woN"));
+  if(r&&r.dup){$("woSend").disabled=false;const ok=await savePick(x.id,r.dup.id);if(ok){toast("Он уже есть — голос за него засчитан ✓");renderPage();renderWiz()}return}
+  if(!r){$("woSend").disabled=false;return}
+  st.myPend[r.id]={name:r.name,cat:x.id};ls.set("myPend",JSON.stringify(st.myPend));
+  const ok=await savePick(x.id,r.id);$("woSend").disabled=false;
+  if(ok){$("woName").value="";$("woGroup").value="";sfx.win();boom(80);toast("Заявка отправлена, голос засчитан ✓");renderPage();renderWiz();if(!single)setTimeout(goNext,900)}
+});
+function goNext(){
+  if(single){closeOv($("wiz"));return}
+  const nxt=NOMS.findIndex((x,i)=>i>wi&&!st.picks[x.id]),any=NOMS.findIndex(x=>!st.picks[x.id]);
+  if(any<0){finish();return}
+  wi=nxt>=0?nxt:any;renderWiz();
+}
+function finish(){$("wMain").classList.add("hide");$("wFoot").classList.add("hide");$("wFin").classList.remove("hide");$("wStep").innerHTML=`Готово · проголосовано <b>${NOMS.length}</b> из ${NOMS.length}`;$("wBar").style.transform="scaleX(1)";sfx.win();boom(180)}
+$("wNext").addEventListener("click",()=>{if(!st.picks[NOMS[wi].id])return;votedCount()===NOMS.length&&!single?finish():goNext()});
+$("wBack").addEventListener("click",()=>{if(single){closeOv($("wiz"));document.getElementById("noms").scrollIntoView();return}if(wi>0){wi--;renderWiz()}});
 
-// подключение к Firebase
-(async()=>{
-  const timer=setTimeout(()=>{if(!ready){ready=true;renderModal()}},10000);
-  const done=()=>{ready=true;clearTimeout(timer);renderModal()};
-  if(!FIREBASE_CONFIG.apiKey||!window.firebase){done();return}
+// ===================== АДМИН-ПАНЕЛЬ =====================
+let aTab="pend";
+function openAdmin(){openOv($("adm"));renderAdmin()}
+function checkHash(){if(location.hash==="#admin"&&!$("adm").classList.contains("open"))openAdmin()}
+addEventListener("hashchange",checkHash);
+$("aGoogle").addEventListener("click",async()=>{
+  if(!window.firebase||!firebase.apps.length){$("aLoginN").textContent="Нет связи с сервером";return}
+  $("aLoginN").textContent="";
+  try{await firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider())}
+  catch(e){console.error(e);$("aLoginN").textContent=e.code==="auth/popup-blocked"?"Браузер заблокировал окно входа — разреши всплывающие окна":e.code==="auth/operation-not-allowed"?"Вход через Google не включён в Firebase":e.code==="auth/unauthorized-domain"?"Этот адрес сайта не добавлен в Firebase":"Не получилось войти: "+(e.code||"ошибка")}
+});
+$("aOut").addEventListener("click",async e=>{e.preventDefault();await firebase.auth().signOut()});
+$("aTabs").addEventListener("click",e=>{const t=e.target.closest(".tab");if(!t)return;aTab=t.dataset.tab;document.querySelectorAll("#aTabs .tab").forEach(x=>x.classList.toggle("on",x===t));renderAdmin()});
+function tally(){const c={};for(const v of Object.values(st.allVotes))for(const k in v)c[v[k]]=(c[v[k]]||0)+1;return c}
+function renderAdmin(){
+  if(!$("adm").classList.contains("open"))return;
+  const u=st.user,isG=u&&!u.isAnonymous;
+  $("aLogin").classList.toggle("hide",st.admin);$("aPanel").classList.toggle("hide",!st.admin);
+  if(!st.admin){$("aLoginT").textContent=isG?`Аккаунт ${u.email} не является организатором. Попроси главного организатора добавить тебя.`:"Войди через Google-аккаунт, который добавил главный организатор.";$("aGoogle").textContent=isG?"Войти другим аккаунтом":"Войти через Google";return}
+  $("aWho").textContent=u.email+(st.owner?" · главный организатор":"");
+  const pend=st.all.filter(n=>n.status==="pending").sort((a,b)=>a.at-b.at),ok=st.all.filter(n=>n.status==="approved"),rej=st.all.filter(n=>n.status==="rejected");
+  $("aS1").textContent=pend.length;$("aS2").textContent=ok.length;$("aS3").textContent=Object.keys(st.allVotes).length;$("aBadge").textContent=pend.length;$("aBadge").classList.toggle("hide",!pend.length);
+  const tl=tally(),row=(n,btns,extra)=>`<div class="arow"><div><small>${esc(NOMS[NI[n.cat]]?.t||n.cat)} · ${ago(n.at)}</small><b>${esc(n.name)}</b><small>${esc(n.group||"без группы")}</small>${extra||""}</div><div class="abtns">${btns}</div></div>`;
+  let h="";
+  if(aTab==="pend"){
+    h=pend.length?pend.map(n=>{const d=ok.find(m=>m.cat===n.cat&&m.name.toLowerCase()===n.name.toLowerCase());const w=checkName(n.name,NOMS[NI[n.cat]]?.couple).e;
+      return row(n,`<button class="btn v" data-a="ok" data-id="${esc(n.id)}">Одобрить</button><button class="btn g" data-a="edit" data-id="${esc(n.id)}">✏️</button><button class="btn n" data-a="rej" data-id="${esc(n.id)}">Отклонить</button>`,
+      (d?`<div class="warn">⚠ Уже есть такой номинант</div>`:"")+(w?`<div class="warn">⚠ ${esc(w)}</div>`:"")+(tl[n.id]?`<small>За него уже ${tl[n.id]} ${plural(tl[n.id],"голос","голоса","голосов")}</small>`:""))}).join("")
+      :`<div class="ctr" style="padding:30px 0"><div class="okbig">✓</div><p class="sub">Новых заявок нет. Они появятся здесь сами — страницу обновлять не нужно.</p></div>`;
+  }else if(aTab==="ok"){
+    h=NOMS.map(x=>{const l=ok.filter(n=>n.cat===x.id);return `<div class="agrp">${x.t} · ${l.length}</div>`+(l.length?l.map(n=>row(n,`<button class="btn g" data-a="edit" data-id="${esc(n.id)}">✏️</button><button class="btn n" data-a="rej" data-id="${esc(n.id)}">Убрать</button>`)).join(""):`<p class="sub">Пока никого</p>`)}).join("");
+  }else if(aTab==="rej"){
+    h=rej.length?rej.map(n=>row(n,`<button class="btn v" data-a="ok" data-id="${esc(n.id)}">Вернуть</button><button class="btn n" data-a="del" data-id="${esc(n.id)}">Удалить</button>`)).join(""):`<p class="sub">Отклонённых нет.</p>`;
+  }else if(aTab==="res"){
+    h=`<p class="sub">Видно только организаторам. Голоса за заявки на проверке засчитаются после одобрения.</p>`+NOMS.map(x=>{const l=ok.filter(n=>n.cat===x.id).map(n=>({n,v:tl[n.id]||0})).sort((a,b)=>b.v-a.v),mx=Math.max(1,...l.map(r=>r.v));
+      return `<div class="res"><h4>${x.t}</h4>${l.length?l.map(r=>`<div class="rr"><div class="bar"><i style="transform:scaleX(${r.v/mx})"></i><span>${esc(r.n.name)}</span></div><b>${r.v}</b></div>`).join(""):`<p class="sub" style="margin:0">Нет номинантов</p>`}</div>`}).join("")
+      +`<button class="btn w" data-a="copyres" style="width:100%;margin-top:6px">Скопировать результаты текстом</button>`;
+  }else if(aTab==="set"){
+    const s=st.set;
+    h=`<label class="tg2"><span><b>Выдвижение открыто</b><br><small class="sub">Можно предлагать новых номинантов</small></span><span class="sw"><input type="checkbox" data-s="nominate" ${s.nominate?"checked":""}><i></i></span></label>
+    <label class="tg2"><span><b>Голосование открыто</b><br><small class="sub">Студенты могут голосовать</small></span><span class="sw"><input type="checkbox" data-s="voting" ${s.voting?"checked":""}><i></i></span></label>
+    <div class="tg2"><span><b>Победители на сайте</b><br><small class="sub">${s.reveal?"Сейчас показаны всем":"Скрыты до церемонии"}</small></span><button class="btn ${s.reveal?"g":"v"}" data-a="${s.reveal?"hide":"reveal"}" style="min-height:44px">${s.reveal?"Скрыть":"Объявить"}</button></div>
+    <div class="tg2"><span><b>Ссылка на админку</b><br><small class="sub">${esc(url)}#admin</small></span><button class="btn g" data-a="copyadm" style="min-height:44px">Копировать</button></div>`;
+    if(st.owner){
+      h+=`<div class="agrp">Организаторы</div><p class="sub">Добавь Gmail человека — он сможет войти в эту панель.</p>
+      <div class="ain"><input id="admMail" type="email" placeholder="kirill@gmail.com" autocomplete="off" autocapitalize="none"><button class="btn v" data-a="addadm">Добавить</button></div>
+      <div class="arow"><div><b>${esc(OWNER_EMAIL)}</b><small>главный организатор</small></div><div></div></div>`+st.admins.map(a=>`<div class="arow"><div><b>${esc(a)}</b><small>организатор</small></div><div class="abtns"><button class="btn n" data-a="deladm" data-id="${esc(a)}">Убрать</button></div></div>`).join("");
+    }
+  }
+  $("aView").innerHTML=h;
+}
+$("aView").addEventListener("click",async e=>{
+  const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a,id=b.dataset.id,ref=id&&db.doc("nominees/"+id);
   try{
-    firebase.initializeApp(FIREBASE_CONFIG);
-    const cred=await firebase.auth().signInAnonymously();
-    uid=cred.user.uid; canWrite=true;
-    db=firebase.firestore();
-    db.collection("nominees").onSnapshot(s=>{
-      nominees=s.docs.map(x=>{const v=x.data()||{};return{id:x.id,cat:String(v.cat||""),name:String(v.name||""),group:String(v.group||""),at:+v.at||0}}).filter(n=>n.name).sort((a,b)=>a.at-b.at);
-      if(!s.metadata.fromCache){ready=true;clearTimeout(timer)}
-      renderCards();renderModal();
-    },()=>done());
-    db.collection("votes").onSnapshot(s=>{
-      votes={}; for(const x of s.docs){const v=x.data()||{}; if(v.picks&&typeof v.picks==="object") votes[x.id]=v.picks}
-      renderModal();renderStats();
-    },()=>{});
-  }catch(e){console.error(e);done()}
+    if(a==="ok"){await ref.update({status:"approved",by_admin:st.user.email,at_mod:Date.now()});toast("Одобрено ✓");sfx.pick()}
+    else if(a==="rej"){await ref.update({status:"rejected",by_admin:st.user.email,at_mod:Date.now()});toast("Отклонено")}
+    else if(a==="del"){if(confirm("Удалить заявку навсегда?")){await ref.delete();toast("Удалено")}}
+    else if(a==="edit"){const n=st.all.find(x=>x.id===id);const v=prompt("Исправь имя:",n.name);if(v==null)return;const c=checkName(v,NOMS[NI[n.cat]]?.couple);if(c.e&&!confirm(c.e+". Всё равно сохранить?"))return;const g=prompt("Группа:",n.group||"");await ref.update({name:c.v||fixCase(v),group:(g||"").trim().toUpperCase()});toast("Сохранено")}
+    else if(a==="reveal"){const tl=tally(),w={};for(const x of NOMS){const l=st.all.filter(n=>n.status==="approved"&&n.cat===x.id).sort((p,q)=>(tl[q.id]||0)-(tl[p.id]||0));if(l[0]&&tl[l[0].id])w[x.id]={name:l[0].name,group:l[0].group||""}}
+      if(!confirm(`Показать победителей всем? (${Object.keys(w).length} номинаций)`))return;await db.doc("settings/main").set({reveal:true,winners:w},{merge:true});toast("Победители объявлены 🏆");sfx.win();boom(160)}
+    else if(a==="hide"){await db.doc("settings/main").set({reveal:false},{merge:true});toast("Победители скрыты")}
+    else if(a==="copyres"){const tl=tally();const t=NOMS.map(x=>x.t+":\n"+st.all.filter(n=>n.status==="approved"&&n.cat===x.id).sort((p,q)=>(tl[q.id]||0)-(tl[p.id]||0)).map((n,i)=>`  ${i+1}. ${n.name} — ${tl[n.id]||0}`).join("\n")).join("\n\n");try{await navigator.clipboard.writeText(t);toast("Скопировано")}catch(_){prompt("Скопируй:",t)}}
+    else if(a==="copyadm"){try{await navigator.clipboard.writeText(url+"#admin");toast("Скопировано")}catch(_){toast(url+"#admin")}}
+    else if(a==="addadm"){const m=$("admMail").value.trim().toLowerCase();if(!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/.test(m)){toast("Впиши правильный email");return}await db.doc("admins/"+m).set({by:st.user.email,at:Date.now()});toast("Добавлен ✓ Пусть войдёт через Google с этой почтой")}
+    else if(a==="deladm"){if(confirm("Убрать "+id+" из организаторов?")){await db.doc("admins/"+id).delete();toast("Убран")}}
+  }catch(err){console.error(err);toast("Ошибка: "+(err.code||"не получилось"))}
+});
+$("aView").addEventListener("change",async e=>{const i=e.target.closest("[data-s]");if(!i)return;try{await db.doc("settings/main").set({[i.dataset.s]:i.checked},{merge:true});toast(i.checked?"Включено":"Выключено")}catch(err){i.checked=!i.checked;toast("Ошибка: "+(err.code||""))}});
+
+// ===================== FIREBASE =====================
+st.myPend=(()=>{try{return JSON.parse(ls.get("myPend")||"{}")}catch(_){return{}}})();
+function stopAll(arr){arr.forEach(f=>{try{f()}catch(_){}});arr.length=0}
+function onUser(u){
+  stopAll(unsubUser);stopAll(unsubAdmin);
+  st.user=u;st.uid=u?u.uid:null;st.admin=false;st.owner=false;st.picks={};st.all=[];st.allVotes={};st.admins=[];
+  renderPage();renderAdmin();
+  if(!u){firebase.auth().signInAnonymously().catch(e=>console.error(e));return}
+  unsubUser.push(db.doc("votes/"+u.uid).onSnapshot(s=>{st.picks=(s.exists&&s.data().picks)||{};renderPage();if($("wiz").classList.contains("open")&&!saving&&$("wFin").classList.contains("hide"))renderWiz(false)},()=>{}));
+  if(!u.isAnonymous&&u.email){
+    const em=u.email.toLowerCase();st.owner=em===OWNER_EMAIL;
+    const go=()=>{st.admin=true;renderAdmin();
+      unsubAdmin.push(db.collection("nominees").onSnapshot(s=>{st.all=s.docs.map(d=>({id:d.id,...d.data()}));renderAdmin()},e=>console.error(e)));
+      unsubAdmin.push(db.collection("votes").onSnapshot(s=>{st.allVotes={};s.docs.forEach(d=>{const p=d.data().picks;if(p)st.allVotes[d.id]=p});renderAdmin()},e=>console.error(e)));
+      if(st.owner) unsubAdmin.push(db.collection("admins").onSnapshot(s=>{st.admins=s.docs.map(d=>d.id);renderAdmin()},()=>{}));};
+    if(st.owner) go(); else db.doc("admins/"+em).get().then(d=>{if(d.exists)go();else renderAdmin()}).catch(()=>renderAdmin());
+  }
+}
+(function init(){
+  const fail=()=>{st.ready=true;renderPage()};
+  if(!window.firebase){fail();toast("Нет связи с сервером, проверь интернет");return}
+  try{
+    firebase.initializeApp(FIREBASE_CONFIG);db=firebase.firestore();
+    db.collection("nominees").where("status","==","approved").onSnapshot(s=>{
+      st.noms=s.docs.map(d=>{const v=d.data();return{id:d.id,cat:String(v.cat||""),name:String(v.name||""),group:String(v.group||""),at:+v.at||0}}).filter(n=>n.name).sort((a,b)=>a.at-b.at);
+      for(const n of st.noms) if(st.myPend[n.id]){delete st.myPend[n.id];ls.set("myPend",JSON.stringify(st.myPend))}
+      if(!s.metadata.fromCache)st.ready=true;renderPage();if($("wiz").classList.contains("open")&&!$("wMain").classList.contains("hide")&&!saving)renderWiz(false);
+    },e=>{console.error(e);fail()});
+    db.doc("settings/main").onSnapshot(s=>{st.set={nominate:true,voting:true,reveal:false,winners:{},...(s.exists?s.data():{})};renderPage();renderAdmin()},()=>{});
+    db.doc("stats/voters").onSnapshot(s=>{st.voters=s.exists?(s.data().list||[]).length:0;renderPage()},()=>{});
+    firebase.auth().onAuthStateChanged(onUser);
+    setTimeout(()=>{if(!st.ready)fail()},10000);
+  }catch(e){console.error(e);fail()}
 })();
+renderPage();checkHash();
 }
 </script>
 </body>
