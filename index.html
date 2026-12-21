@@ -682,7 +682,12 @@ const ago=t=>{const m=Math.round((Date.now()-t)/60000);return m<1?"только 
 // ===================== ПРОВЕРКА ИМЁН =====================
 const L="А-Яа-яЁёӘәҒғҚқҢңӨөҰұҮүҺһІіA-Za-z";
 const VOW=/[аеёиоуыэюяәөұүіaeiouy]/i;
-const BADW=/(ху[йеёия]|п[иі]зд|еба[нлтш]|ёб|ебу|ебл|бля[дт]|муда[кч]|пид[оа]р|шлюх|залуп|гандон|долбо|дебил|чмо|жоп|говн|секс|чурк|сучк|сука)/i;
+const LAT2CYR={a:"а",b:"в",c:"с",e:"е",h:"н",k:"к",m:"м",o:"о",p:"р",t:"т",x:"х",y:"у","3":"з","0":"о","6":"б","4":"ч","@":"а"};
+const normBad=s=>s.toLowerCase().replace(/ё/g,"е").replace(/[abcehkmoptxy30641@]/g,c=>LAT2CYR[c]||c).replace(/[^а-яәғқңөұүһі ]/g,"").replace(/(.)\1+/g,"$1");
+const BAD_ANY=/(ху[йеяиюё]|п[иеі]зд|шлю|бляд|блят|муда[кч]|мудил|п[иеі]д[ао]?р|педик|гандон|гондон|залуп|дроч|шалав|проститут|путан|говн|гавн|дерьм|жоп|сран|срал|ссан|сиськ|писюн|пенис|вагин|минет|отсос|трах|порн|секс|мраз|дебил|идиот|урод|даун|лошар|чмо|котак|қотақ|сикт|сигей|сігей|амынд|амыңд|шешенд|шешеңд|еба[нлтшк]|ебуч|ебло|еблан|наху|похуй|нахер|херн|гнид|тварь|скотин|выблюд|ублюд|сволоч|падл|курв|давалк|соси|сосат|соска|губошл|нищеброд|обезьян|лошпед|чурбан|тупиц|алкаш|нарик|бомжар|жиртрест|свинот|свинь|уебок|лузер|придур|кретин|олух|бестолоч|чушпан|чепуш)/;
+const BAD_START=/^(еб|заеб|наеб|уеб|въеб|выеб|отъеб|поеб|разъеб|съеб|долбо|бля|сука$|суки$|сучк|сучар|сукин|лох$|лохи$|член$|конч|хер$|хрен$|козел$|козлина|баран$|дура$|дурак|дурочк|тупой$|тупая$|жирн(ый|ая|ик|яга)$|толстый$|толстая$|бомж$|овощ$|шлак$|ноль$|никто$|клоун$|чучело$|крыса$|урод|черт$|чорт$)/;
+const BAD_EN=/(fuck|shit|bitch|dick|porn|nigg|whore|slut|pussy|asshole|cunt|sex)/i;
+const isBad=raw=>{const n=normBad(raw);return BAD_ANY.test(n.replace(/ /g,""))||n.split(" ").some(w=>BAD_START.test(w))||BAD_EN.test(raw.replace(/[^a-z]/gi,""))};
 const fixCase=s=>s.trim().replace(/\s+/g," ").split(" ").map(w=>w==="и"?w:w.split("-").map(p=>p?p[0].toUpperCase()+p.slice(1).toLowerCase():p).join("-")).join(" ");
 function checkWord(w){
   if(!new RegExp("^["+L+"]+(-["+L+"]+)?$").test(w)) return "Только буквы — без цифр, точек и смайликов";
@@ -699,7 +704,7 @@ function checkWord(w){
 function checkName(raw,couple){
   const s=fixCase(raw);
   if(!s) return {e:"Впиши имя и фамилию"};
-  if(BADW.test(s.replace(/\s/g,""))) return {e:"Без мата и оскорблений, пожалуйста"};
+  if(isBad(raw)||isBad(s)) return {e:"Без мата и оскорблений, пожалуйста"};
   if(/[a-z]/i.test(s)&&/[а-яё]/i.test(s)) return {e:"Пиши одной раскладкой — русскими или латинскими буквами"};
   const parts=couple?s.split(/\s+и\s+|\s*\+\s*|\s*,\s*/):[s];
   if(couple&&parts.length!==2) return {e:"Впиши двоих через «и»: Имя Фамилия и Имя Фамилия"};
@@ -726,12 +731,21 @@ const ac=()=>{if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(
 const sfxOn=()=>ls.get("sfx")!=="0";
 function tone(f,t,d,type,vol,dest,slide){const a=AC;const o=a.createOscillator(),g=a.createGain();o.type=type||"sine";o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(dest||master);o.start(t);o.stop(t+d+.05)}
 function noise(t,d,vol,freq){const a=AC,b=a.createBufferSource(),buf=a.createBuffer(1,Math.max(1,a.sampleRate*d|0),a.sampleRate),c=buf.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=(Math.random()*2-1)*Math.pow(1-i/c.length,3);b.buffer=buf;const f=a.createBiquadFilter(),g=a.createGain();f.type="bandpass";f.frequency.value=freq;f.Q.value=1.2;g.gain.value=vol;b.connect(f);f.connect(g);g.connect(master);b.start(t)}
+function soft(f,t,d,vol){const a=AC,o=a.createOscillator(),o2=a.createOscillator(),g=a.createGain(),g2=a.createGain(),lp=a.createBiquadFilter();
+  o.type="sine";o.frequency.setValueAtTime(f,t);o2.type="sine";o2.frequency.setValueAtTime(f*4,t);lp.type="lowpass";lp.frequency.value=4000;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  g2.gain.setValueAtTime(0,t);g2.gain.linearRampToValueAtTime(vol*.18,t+.003);g2.gain.exponentialRampToValueAtTime(.0001,t+d*.35);
+  o.connect(g);o2.connect(g2);g.connect(lp);g2.connect(lp);lp.connect(master);o.start(t);o2.start(t);o.stop(t+d+.05);o2.stop(t+d+.05)}
+let lastTap=0;
 const sfx={
-  tap(){if(!sfxOn()||!ac())return;const t=AC.currentTime;tone(1200,t,.05,"sine",.35,null,600);noise(t,.03,.25,3000)},
-  pick(){if(!sfxOn()||!ac())return;const t=AC.currentTime;tone(784,t,.14,"triangle",.4);tone(1175,t+.07,.22,"triangle",.35);noise(t,.04,.2,5000)},
-  win(){if(!sfxOn()||!ac())return;const t=AC.currentTime;[523,659,784,1047,1319].forEach((f,i)=>tone(f,t+i*.08,.45,"triangle",.32));tone(2093,t+.42,.8,"sine",.18);noise(t+.4,.5,.25,7000)},
-  err(){if(!sfxOn()||!ac())return;const t=AC.currentTime;tone(240,t,.12,"square",.18,null,180);tone(180,t+.12,.18,"square",.16,null,120)},
-  open(){if(!sfxOn()||!ac())return;const t=AC.currentTime;tone(500,t,.18,"sine",.25,null,1000);noise(t,.15,.12,2500)}
+  // мягкий «пуп» на нажатие
+  tap(){if(!sfxOn()||!ac())return;const now=performance.now();if(now-lastTap<70)return;lastTap=now;const t=AC.currentTime,a=AC,o=a.createOscillator(),g=a.createGain();o.type="sine";o.frequency.setValueAtTime(520,t);o.frequency.exponentialRampToValueAtTime(260,t+.07);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.22,t+.005);g.gain.exponentialRampToValueAtTime(.0001,t+.09);o.connect(g);g.connect(master);o.start(t);o.stop(t+.12)},
+  // нежный двойной звон при выборе
+  pick(){if(!sfxOn()||!ac())return;lastTap=performance.now();const t=AC.currentTime;soft(784,t,.35,.2);soft(1175,t+.07,.45,.16)},
+  // мягкий аккорд в конце
+  win(){if(!sfxOn()||!ac())return;const t=AC.currentTime;[523,659,784,1047].forEach((f,i)=>soft(f,t+i*.09,.9,.16))},
+  err(){if(!sfxOn()||!ac())return;const t=AC.currentTime;soft(330,t,.2,.14);soft(262,t+.1,.3,.12)},
+  open(){}
 };
 // фоновая музыка — файл music.mp3 рядом с сайтом
 const bgm=new Audio("music.mp3");bgm.loop=true;bgm.preload="auto";bgm.volume=0;let fadeT=null;
@@ -804,14 +818,15 @@ function tickCd(){
 }
 const cdTimer=setInterval(tickCd,1000);
 
-const votedCount=()=>NOMS.filter(x=>st.picks[x.id]).length;
+const okPick=cat=>{const id=st.picks[cat];return !!id&&(st.noms.some(n=>n.id===id&&n.cat===cat)||(st.myPend[id]&&st.myPend[id].cat===cat))};
+const votedCount=()=>NOMS.filter(x=>okPick(x.id)).length;
 function renderPage(){
   $("sNom").textContent=st.ready?st.noms.length:"–";
   $("sVot").textContent=st.ready?st.voters:"–";
   const n=votedCount(),p=n/NOMS.length;
   $("pTxt").textContent=n===NOMS.length?"Ты проголосовал во всех номинациях 🔥":`Ты проголосовал в ${n} из ${NOMS.length}`;
   $("pPct").textContent=Math.round(p*100)+"%";$("pBar").style.transform=`scaleX(${p})`;$("pg").classList.toggle("full",n===NOMS.length);
-  document.querySelectorAll(".card[data-id]").forEach(c=>{const id=c.dataset.id,cnt=st.noms.filter(x=>x.cat===id).length;c.classList.toggle("voted",!!st.picks[id]);c.querySelector(".go").textContent=st.picks[id]?"Изменить голос →":cnt?`${cnt} ${plural(cnt,"номинант","номинанта","номинантов")} · голосовать →`:"Выдвинуть первым →"});
+  document.querySelectorAll(".card[data-id]").forEach(c=>{const id=c.dataset.id,cnt=st.noms.filter(x=>x.cat===id).length;c.classList.toggle("voted",okPick(id));c.querySelector(".go").textContent=okPick(id)?"Изменить голос →":cnt?`${cnt} ${plural(cnt,"номинант","номинанта","номинантов")} · голосовать →`:"Выдвинуть первым →"});
   const s=st.set,ph=$("phase");
   const vo=s.voting;ph.classList.toggle("off",!vo&&!s.nominate);
   $("phaseT").textContent=s.reveal?"Итоги объявлены":vo&&s.nominate?"Идёт выдвижение и голосование":vo?"Идёт голосование":s.nominate?"Идёт выдвижение":"Голосование закрыто";
@@ -884,7 +899,7 @@ const woGroupChk=liveCheck($("woGroup"),$("woGroupH"),()=>checkGroup($("woGroup"
 function startVote(i,one){needAgree(()=>{
   if(!votingOpen()){toast(st.set.reveal?"Итоги уже объявлены 🏆":"Голосование закрыто");return}
   single=!!one;wi=i;
-  if(!one){const f=NOMS.findIndex(x=>!st.picks[x.id]);wi=f<0?0:f}
+  if(!one){const f=NOMS.findIndex(x=>!okPick(x.id));wi=f<0?0:f}
   $("wFin").classList.add("hide");$("wMain").classList.remove("hide");$("wFoot").classList.remove("hide");
   renderWiz();openOv($("wiz"));
 })}
@@ -893,7 +908,7 @@ function renderWiz(reset=true){
   $("wStep").innerHTML=`Номинация <b>${wi+1}</b> из ${NOMS.length} · проголосовано <b>${done}</b>`;
   $("wBar").style.transform=`scaleX(${done/NOMS.length})`;
   $("wIc").innerHTML=icon(x.i);$("wIc").style.background=x.c;$("wT").textContent=x.t;$("wD").textContent=x.d;
-  const list=st.noms.filter(n=>n.cat===x.id),pick=st.picks[x.id];
+  const list=st.noms.filter(n=>n.cat===x.id),pick=okPick(x.id)?st.picks[x.id]:null;
   const pend=pick&&!list.some(n=>n.id===pick)?st.myPend[pick]:null;
   let h=!st.ready?`<div class="wempty">Загружаем номинантов…</div>`:list.length?"":`<div class="wempty">Номинантов пока нет — предложи своего ниже 👇</div>`;
   h+=list.map(n=>`<button class="opt${pick===n.id?" me":""}" data-pick="${esc(n.id)}"><span class="av">${esc(ini(n.name))}</span><span class="who"><b>${esc(n.name)}</b><small>${esc(n.group||"")}</small></span><span class="chk">${pick===n.id?"✓":""}</span></button>`).join("");
@@ -937,12 +952,12 @@ $("woSend").addEventListener("click",async()=>{
 });
 function goNext(){
   if(single){closeOv($("wiz"));return}
-  const nxt=NOMS.findIndex((x,i)=>i>wi&&!st.picks[x.id]),any=NOMS.findIndex(x=>!st.picks[x.id]);
+  const nxt=NOMS.findIndex((x,i)=>i>wi&&!okPick(x.id)),any=NOMS.findIndex(x=>!okPick(x.id));
   if(any<0){finish();return}
   wi=nxt>=0?nxt:any;renderWiz();
 }
 function finish(){$("wMain").classList.add("hide");$("wFoot").classList.add("hide");$("wFin").classList.remove("hide");$("wStep").innerHTML=`Готово · проголосовано <b>${NOMS.length}</b> из ${NOMS.length}`;$("wBar").style.transform="scaleX(1)";sfx.win();boom(180)}
-$("wNext").addEventListener("click",()=>{if(!st.picks[NOMS[wi].id])return;votedCount()===NOMS.length&&!single?finish():goNext()});
+$("wNext").addEventListener("click",()=>{if(!okPick(NOMS[wi].id))return;votedCount()===NOMS.length&&!single?finish():goNext()});
 $("wBack").addEventListener("click",()=>{if(single){closeOv($("wiz"));document.getElementById("noms").scrollIntoView();return}if(wi>0){wi--;renderWiz()}});
 
 // ===================== ДИАЛОГ =====================
@@ -974,7 +989,9 @@ $("aGoogle").addEventListener("click",async()=>{
 });
 $("aOut").addEventListener("click",async e=>{e.preventDefault();await firebase.auth().signOut();toast("Ты вышел из админки")});
 $("aBar").addEventListener("click",e=>{const t=e.target.closest("[data-tab]");if(!t)return;aTab=t.dataset.tab;document.querySelectorAll("#aBar button").forEach(x=>x.classList.toggle("on",x===t));$("aBody").scrollTop=0;renderAdmin()});
-function tally(){const c={};for(const v of Object.values(st.allVotes))for(const k in v)c[v[k]]=(c[v[k]]||0)+1;return c}
+// голоса только за существующих (не удалённых и не отклонённых) номинантов
+function V(){const ids=new Map(st.all.filter(n=>n.status!=="rejected").map(n=>[n.id,n.cat]));const o={};for(const[u,p]of Object.entries(st.allVotes)){const q={};for(const k in p)if(ids.get(p[k])===k)q[k]=p[k];if(Object.keys(q).length)o[u]=q}return o}
+function tally(){const c={};for(const v of Object.values(V()))for(const k in v)c[v[k]]=(c[v[k]]||0)+1;return c}
 const catTag=cat=>{const x=NOMS[NI[cat]];return x?`<span class="tagc" style="--c:${x.c}">${x.t}</span>`:`<span class="tagc">${esc(cat)}</span>`};
 function ncard(n,acts,extra){return `<div class="nc"><div class="top">${catTag(n.cat)}<span class="tagt">${ago(n.at)}</span></div>
   <div class="nm"><span class="av">${esc(ini(n.name))}</span><div><b>${esc(n.name)}</b><small>${esc(n.group||"без группы")}</small></div></div>${extra||""}<div class="acts2${acts.length===3?" two":""}">${acts.join("")}</div></div>`}
@@ -987,13 +1004,14 @@ const AB={
   del:id=>`<button class="btn del ic2" data-a="del" data-id="${esc(id)}" aria-label="Удалить">🗑</button>`
 };
 function renderAdmin(){
+  const AV=st.admin?V():{};
   if(!$("adm").classList.contains("open"))return;
   const u=st.user,isG=u&&!u.isAnonymous;
   $("aLogin").classList.toggle("hide",st.admin);$("aPanel").classList.toggle("hide",!st.admin);$("aBar").classList.toggle("hide",!st.admin);
   if(!st.admin){$("aWho").textContent="AGRO AWARDS";$("aAva").textContent="A";$("aLoginT").textContent=isG?`Аккаунт ${u.email} не организатор. Попроси главного организатора добавить тебя.`:"Войди через Google-аккаунт организатора.";$("aGoogle").textContent=isG?"Войти другим аккаунтом":"Войти через Google";return}
   $("aWho").textContent=u.email+(st.owner?" · главный":"");$("aAva").textContent=(u.email[0]||"A").toUpperCase();
   const all=st.all,pend=all.filter(n=>n.status==="pending").sort((a,b)=>a.at-b.at),ok=all.filter(n=>n.status==="approved"),rej=all.filter(n=>n.status==="rejected").sort((a,b)=>b.at-a.at);
-  $("aS1").textContent=pend.length;$("aS2").textContent=ok.length;$("aS3").textContent=Object.keys(st.allVotes).length;
+  $("aS1").textContent=pend.length;$("aS2").textContent=ok.length;$("aS3").textContent=Object.keys(AV).length;
   $("aBadge").textContent=pend.length;$("aBadge").classList.toggle("hide",!pend.length);
   if(lastPend>=0&&pend.length>lastPend){toast("Новая заявка на проверку 🔔");sfx.pick()}lastPend=pend.length;
   const tl=tally();let h="";
@@ -1011,12 +1029,12 @@ function renderAdmin(){
     <div class="chips"><button class="chip${okCat==="all"?" on":""}" data-cat="all">Все · ${ok.length}</button>${NOMS.map(x=>`<button class="chip${okCat===x.id?" on":""}" data-cat="${x.id}">${x.t} · ${ok.filter(n=>n.cat===x.id).length}</button>`).join("")}</div>`;
     h+=list.length?list.map(n=>ncard(n,[AB.hide(n.id),AB.edit(n.id),AB.del(n.id)],`<div class="info">${tl[n.id]||0} ${plural(tl[n.id]||0,"голос","голоса","голосов")}</div>`)).join(""):`<div class="empty2"><p>${okQ?"Никого не нашли":"Пока никого"}</p></div>`;
   }else if(aTab==="stat"){
-    const voters=Object.keys(st.allVotes),okIds=new Set(ok.map(n=>n.id));
-    const picksAll=voters.flatMap(u=>Object.entries(st.allVotes[u]));
+    const voters=Object.keys(AV),okIds=new Set(ok.map(n=>n.id));
+    const picksAll=voters.flatMap(u=>Object.entries(AV[u]));
     const counted=picksAll.filter(([c,id])=>okIds.has(id)).length,waiting=picksAll.filter(([c,id])=>!okIds.has(id)&&st.all.some(n=>n.id===id&&n.status==="pending")).length;
-    const full=voters.filter(u=>NOMS.every(x=>st.allVotes[u][x.id])).length,pct=voters.length?Math.round(full/voters.length*100):0;
+    const full=voters.filter(u=>NOMS.every(x=>AV[u][x.id])).length,pct=voters.length?Math.round(full/voters.length*100):0;
     const avg=voters.length?(picksAll.length/voters.length).toFixed(1):"0";
-    const byCat=NOMS.map(x=>({x,v:voters.filter(u=>st.allVotes[u][x.id]).length})),mx=Math.max(1,...byCat.map(r=>r.v));
+    const byCat=NOMS.map(x=>({x,v:voters.filter(u=>AV[u][x.id]).length})),mx=Math.max(1,...byCat.map(r=>r.v));
     const nomCat=NOMS.map(x=>({x,v:ok.filter(n=>n.cat===x.id).length})),mx2=Math.max(1,...nomCat.map(r=>r.v));
     const day=86400000,today=new Date();today.setHours(0,0,0,0);const days=[];for(let i=6;i>=0;i--){const d0=today.getTime()-i*day;days.push({d:new Date(d0),v:voters.filter(u=>{const t=(st.voteAt||{})[u]||0;return t>=d0&&t<d0+day}).length})}
     const mx3=Math.max(1,...days.map(d=>d.v)),wd=["вс","пн","вт","ср","чт","пт","сб"];
@@ -1036,7 +1054,7 @@ function renderAdmin(){
     <div class="dbtns"><button class="btn g" data-a="copystat">Скопировать статистику</button><button class="btn g" data-a="gores">Итоги →</button></div>`;
   }else if(aTab==="res"){
     const s=st.set;
-    h=`<div class="ah"><h4>Итоги</h4></div><p class="sub">Видно только организаторам. Всего проголосовало: <b style="color:#fff">${Object.keys(st.allVotes).length}</b></p>
+    h=`<div class="ah"><h4>Итоги</h4></div><p class="sub">Видно только организаторам. Всего проголосовало: <b style="color:#fff">${Object.keys(AV).length}</b></p>
     <div class="dbtns" style="margin-bottom:16px"><button class="btn ${s.reveal?"g":"ok"}" data-a="${s.reveal?"hide":"reveal"}">${s.reveal?"Скрыть победителей":"🏆 Объявить"}</button><button class="btn g" data-a="copyres">Скопировать</button></div>`
     +NOMS.map(x=>{const l=ok.filter(n=>n.cat===x.id).map(n=>({n,v:tl[n.id]||0})).sort((a,b)=>b.v-a.v),mx=Math.max(1,...l.map(r=>r.v)),top=l.slice(0,3),rest=l.slice(3),med=["🥇","🥈","🥉"];
       return `<div class="res"><h5><span class="ic" style="background:${x.c}">${icon(x.i)}</span>${x.t}</h5>${l.length?`<div class="pod">${top.map((r,i)=>`<div><i>${med[i]}</i><b>${esc(r.n.name)}</b><span>${r.v}</span></div>`).join("")}</div>`+rest.map(r=>`<div class="rr"><div class="bar"><i style="transform:scaleX(${r.v/mx})"></i><span>${esc(r.n.name)}</span></div><b>${r.v}</b></div>`).join(""):`<p class="sub" style="margin:0">Нет номинантов</p>`}</div>`}).join("");
@@ -1081,7 +1099,7 @@ $("aView").addEventListener("click",async e=>{
     else if(a==="copyadm"){try{await navigator.clipboard.writeText(url+"#admin");toast("Ссылка на админку скопирована")}catch(_){toast(url+"#admin")}}
     else if(a==="copysite"){copyLink()}
     else if(a==="gores"){aTab="res";document.querySelectorAll("#aBar button").forEach(x=>x.classList.toggle("on",x.dataset.tab==="res"));$("aBody").scrollTop=0;renderAdmin()}
-    else if(a==="copystat"){const v=Object.keys(st.allVotes),full=v.filter(u=>NOMS.every(x=>st.allVotes[u][x.id])).length;const t=`Статистика AGRO AWARDS\nПроголосовали: ${v.length}\nПрошли все 10: ${full}\nНоминантов: ${st.all.filter(n=>n.status==="approved").length}\nЗаявок ждут: ${st.all.filter(n=>n.status==="pending").length}\n\n`+NOMS.map(x=>`${x.t}: ${v.filter(u=>st.allVotes[u][x.id]).length} голосов`).join("\n");try{await navigator.clipboard.writeText(t);toast("Статистика скопирована")}catch(_){toast("Не получилось скопировать")}}
+    else if(a==="copystat"){const AV=V(),v=Object.keys(AV),full=v.filter(u=>NOMS.every(x=>AV[u][x.id])).length;const t=`Статистика AGRO AWARDS\nПроголосовали: ${v.length}\nПрошли все 10: ${full}\nНоминантов: ${st.all.filter(n=>n.status==="approved").length}\nЗаявок ждут: ${st.all.filter(n=>n.status==="pending").length}\n\n`+NOMS.map(x=>`${x.t}: ${v.filter(u=>AV[u][x.id]).length} голосов`).join("\n");try{await navigator.clipboard.writeText(t);toast("Статистика скопирована")}catch(_){toast("Не получилось скопировать")}}
     else if(a==="addadm"){const m=$("admMail").value.trim().toLowerCase();if(!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/.test(m)){toast("Впиши правильный email");return}await db.doc("admins/"+m).set({by:st.user.email,at:Date.now()});toast("Добавлен ✓ Пусть войдёт через Google с этой почтой");sfx.pick()}
     else if(a==="deladm"){const r=await ask({title:"Убрать организатора?",text:id,ok:"Убрать",danger:true});if(!r)return;await db.doc("admins/"+id).delete();toast("Убран")}
   }catch(err){console.error(err);toast("Ошибка: "+(err.code||"не получилось"));sfx.err()}
