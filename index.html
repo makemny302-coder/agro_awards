@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#04060d">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
 <title>AGRO AWARDS — премия колледжа</title>
 <meta name="description" content="Студенческая премия КГУ «Агротехнический колледж села Саумалколь». Выдвигай и голосуй за лучших.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -452,8 +454,8 @@ footer a.admlink{display:inline-block;margin-top:18px;color:#6f7fa6;font-size:14
     </div>
     <div class="wfin hide" id="wFin">
       <div class="okbig">🏆</div>
-      <h3 class="chrome">Ты проголосовал во всех номинациях!</h3>
-      <p class="sub">Спасибо! Голос можно поменять, пока голосование открыто. Теперь позови группу:</p>
+      <h3 class="chrome" id="wFinT">Ты проголосовал во всех номинациях!</h3>
+      <p class="sub" id="wFinS">Спасибо! Голос можно поменять, пока голосование открыто. Теперь позови группу:</p>
       <div class="shb">
         <a class="btn wa" data-share="wa" target="_blank" rel="noopener">Отправить в WhatsApp</a>
         <a class="btn tg" data-share="tg" target="_blank" rel="noopener">Отправить в Telegram</a>
@@ -629,12 +631,13 @@ const FIREBASE_CONFIG = {
   messagingSenderId: "368905796111",
   appId: "1:368905796111:web:6bc656426ddd90c4dfc17a"
 };
+const VERSION = "2026-12-21-3"; // меняется при каждом обновлении сайта
 const OWNER_EMAIL = "makemny302@gmail.com"; // главный организатор — может добавлять админов
 const DEADLINE = "2026-12-23T16:00:00+05:00";  // конец голосования (время Казахстана)
 const DEADLINE_TXT = "среды, 23 декабря, 16:00";
 
 const RULES = [
-  ["Голосуй во всех 10 номинациях","В каждой выбери одного из номинантов или предложи своего — тогда твой голос уйдёт ему."],
+  ["Пройди все 10 номинаций","В каждой выбери номинанта или предложи своего. Каждый голос засчитывается в своей номинации — но пройти все займёт всего 2 минуты."],
   ["Один человек — один голос","Голосуй только со своего телефона. Голос можно поменять, пока голосование открыто."],
   ["Только реальные люди","Выдвигай студентов и мастеров нашего колледжа: имя и фамилия, без кличек и выдуманных имён."],
   ["Без оскорблений и мата","Заявки с издёвками, матом или шутками над людьми отклоняются."],
@@ -818,13 +821,14 @@ function tickCd(){
 }
 const cdTimer=setInterval(tickCd,1000);
 
-const okPick=cat=>{const id=st.picks[cat];return !!id&&(st.noms.some(n=>n.id===id&&n.cat===cat)||(st.myPend[id]&&st.myPend[id].cat===cat))};
+const pendOk=id=>{const p=st.myPend[id];if(!p)return false;const ids=st.set.pendingIds||[];return ids.includes(id)||(+p.at||0)>(+st.set.pendingAt||0)};
+const okPick=cat=>{const id=st.picks[cat];return !!id&&(st.noms.some(n=>n.id===id&&n.cat===cat)||(pendOk(id)&&st.myPend[id].cat===cat))};
 const votedCount=()=>NOMS.filter(x=>okPick(x.id)).length;
 function renderPage(){
   $("sNom").textContent=st.ready?st.noms.length:"–";
-  $("sVot").textContent=st.ready?st.voters:"–";
+  $("sVot").textContent=st.ready?Math.max(0,st.voters-(+st.set.votersOffset||0)):"–";
   const n=votedCount(),p=n/NOMS.length;
-  $("pTxt").textContent=n===NOMS.length?"Ты проголосовал во всех номинациях 🔥":`Ты проголосовал в ${n} из ${NOMS.length}`;
+  $("pTxt").textContent=n===NOMS.length?"Ты проголосовал во всех номинациях 🔥":n?`${n} из ${NOMS.length} — осталось ${NOMS.length-n}, это быстро`:`Ты проголосовал в 0 из ${NOMS.length}`;
   $("pPct").textContent=Math.round(p*100)+"%";$("pBar").style.transform=`scaleX(${p})`;$("pg").classList.toggle("full",n===NOMS.length);
   document.querySelectorAll(".card[data-id]").forEach(c=>{const id=c.dataset.id,cnt=st.noms.filter(x=>x.cat===id).length;c.classList.toggle("voted",okPick(id));c.querySelector(".go").textContent=okPick(id)?"Изменить голос →":cnt?`${cnt} ${plural(cnt,"номинант","номинанта","номинантов")} · голосовать →`:"Выдвинуть первым →"});
   const s=st.set,ph=$("phase");
@@ -898,6 +902,8 @@ const woNameChk=liveCheck($("woName"),$("woNameH"),()=>checkName($("woName").val
 const woGroupChk=liveCheck($("woGroup"),$("woGroupH"),()=>checkGroup($("woGroup").value,true),"Отлично ✓");
 function startVote(i,one){needAgree(()=>{
   if(!votingOpen()){toast(st.set.reveal?"Итоги уже объявлены 🏆":"Голосование закрыто");return}
+  if(banned()){toast("Твой голос аннулирован организаторами за нарушение правил");return}
+  if(lockedOut()){toast("С этого телефона уже голосовали — второй голос не принимается");return}
   single=!!one;wi=i;
   if(!one){const f=NOMS.findIndex(x=>!okPick(x.id));wi=f<0?0:f}
   $("wFin").classList.add("hide");$("wMain").classList.remove("hide");$("wFoot").classList.remove("hide");
@@ -920,14 +926,30 @@ function renderWiz(reset=true){
   $("woGroupF").classList.toggle("hide",!!x.noGroup);woNameChk();woGroupChk();}
   $("wBack").disabled=single?false:wi===0;$("wBack").textContent=single?"Все номинации":"←";
   const all=done===NOMS.length;
-  $("wNext").disabled=!pick;
-  $("wNext").textContent=!pick?"Выбери номинанта":single?"Готово ✓":all?"Завершить 🏆":"Дальше →";
+  const last=!NOMS.some((y,i)=>i>wi&&!okPick(y.id));
+  $("wNext").disabled=single&&!pick;
+  $("wNext").className="btn "+(pick?"v":"g");
+  $("wNext").textContent=single?(pick?"Готово ✓":"Выбери номинанта"):!pick?(last?"Пропустить и завершить":"Пропустить →"):(all||last)?"Завершить 🏆":"Дальше →";
   if(reset)$("wBody").scrollTop=0;
 }
+// ===================== ЗАМОК НА ТЕЛЕФОН =====================
+// метка «с этого устройства голосовали» в 3 местах: localStorage, cookie, IndexedDB
+const LOCK="agro_voter";
+const getCookie=()=>{const m=document.cookie.match(/(?:^|; )agro_voter=([^;]+)/);return m?decodeURIComponent(m[1]):null};
+function idbGet(){return new Promise(r=>{try{const q=indexedDB.open("agro_lock",1);q.onupgradeneeded=()=>q.result.createObjectStore("k");q.onsuccess=()=>{try{const t=q.result.transaction("k").objectStore("k").get(LOCK);t.onsuccess=()=>r(t.result||null);t.onerror=()=>r(null)}catch(_){r(null)}};q.onerror=()=>r(null)}catch(_){r(null)}})}
+function idbSet(v){try{const q=indexedDB.open("agro_lock",1);q.onupgradeneeded=()=>q.result.createObjectStore("k");q.onsuccess=()=>{try{q.result.transaction("k","readwrite").objectStore("k").put(v,LOCK)}catch(_){}}}catch(_){}}
+function setLock(uid){ls.set(LOCK,uid);try{document.cookie=LOCK+"="+encodeURIComponent(uid)+";max-age=31536000;path=/;SameSite=Lax"}catch(_){}idbSet(uid)}
+let lockOwner=null;
+(async()=>{lockOwner=ls.get(LOCK)||getCookie()||await idbGet()})();
+const lockedOut=()=>!!(lockOwner&&st.uid&&st.user&&st.user.isAnonymous&&lockOwner!==st.uid);
+const banned=()=>!!(st.uid&&(st.set.banned||[]).includes(st.uid));
+
 async function savePick(cat,id){
+  if(banned()){toast("Твой голос аннулирован организаторами");return false}
+  if(lockedOut()){toast("С этого телефона уже голосовали");return false}
   if(!db||!st.uid){toast("Нет связи с сервером, обнови страницу");return false}
   const picks={...st.picks,[cat]:id};
-  try{await db.doc("votes/"+st.uid).set({picks,at:Date.now(),agreed:true});st.picks=picks;
+  try{await db.doc("votes/"+st.uid).set({picks,at:Date.now(),agreed:true});st.picks=picks;if(st.user&&st.user.isAnonymous){setLock(st.uid);lockOwner=st.uid}
     if(!ls.get("counted:"+st.uid)){try{await db.doc("stats/voters").update({list:firebase.firestore.FieldValue.arrayUnion(st.uid)})}catch(_){try{await db.doc("stats/voters").set({list:[st.uid]})}catch(e2){}}ls.set("counted:"+st.uid,"1")}
     return true}
   catch(e){console.error(e);toast(e.code==="permission-denied"?(st.set.voting?"Голос не сохранился, обнови страницу":"Голосование закрыто"):"Не получилось сохранить, попробуй ещё раз");sfx.err();return false}
@@ -946,18 +968,21 @@ $("woSend").addEventListener("click",async()=>{
   const r=await submitNominee(x.id,$("woName").value,$("woGroup").value,$("woN"));
   if(r&&r.dup){$("woSend").disabled=false;const ok=await savePick(x.id,r.dup.id);if(ok){toast("Он уже есть — голос за него засчитан ✓");renderPage();renderWiz()}return}
   if(!r){$("woSend").disabled=false;return}
-  st.myPend[r.id]={name:r.name,cat:x.id};ls.set("myPend",JSON.stringify(st.myPend));
+  st.myPend[r.id]={name:r.name,cat:x.id,at:Date.now()};ls.set("myPend",JSON.stringify(st.myPend));
   const ok=await savePick(x.id,r.id);$("woSend").disabled=false;
   if(ok){$("woName").value="";$("woGroup").value="";sfx.win();boom(80);toast("Заявка отправлена, голос засчитан ✓");renderPage();renderWiz();if(!single)setTimeout(goNext,900)}
 });
 function goNext(){
   if(single){closeOv($("wiz"));return}
-  const nxt=NOMS.findIndex((x,i)=>i>wi&&!okPick(x.id)),any=NOMS.findIndex(x=>!okPick(x.id));
-  if(any<0){finish();return}
-  wi=nxt>=0?nxt:any;renderWiz();
+  const nxt=NOMS.findIndex((x,i)=>i>wi&&!okPick(x.id));
+  if(nxt<0){finish();return}
+  wi=nxt;renderWiz();
 }
-function finish(){$("wMain").classList.add("hide");$("wFoot").classList.add("hide");$("wFin").classList.remove("hide");$("wStep").innerHTML=`Готово · проголосовано <b>${NOMS.length}</b> из ${NOMS.length}`;$("wBar").style.transform="scaleX(1)";sfx.win();boom(180)}
-$("wNext").addEventListener("click",()=>{if(!okPick(NOMS[wi].id))return;votedCount()===NOMS.length&&!single?finish():goNext()});
+function finish(){const n=votedCount(),all=n===NOMS.length;$("wMain").classList.add("hide");$("wFoot").classList.add("hide");$("wFin").classList.remove("hide");
+  $("wFinT").textContent=all?"Ты проголосовал во всех номинациях!":n?`Готово! Твой голос в ${n} ${plural(n,"номинации","номинациях","номинациях")} засчитан`:"Ты пока ни за кого не проголосовал";
+  $("wFinS").textContent=all?"Спасибо! Голос можно поменять, пока голосование открыто. Теперь позови группу:":n?"Остальные номинации можно пройти позже — просто нажми «Начать голосование» ещё раз. А пока позови группу:":"Нажми «Начать голосование», когда будешь готов.";
+  $("wStep").innerHTML=`Готово · проголосовано <b>${n}</b> из ${NOMS.length}`;$("wBar").style.transform=`scaleX(${n/NOMS.length})`;if(n){sfx.win();boom(all?180:80)}}
+$("wNext").addEventListener("click",()=>{if(single&&!okPick(NOMS[wi].id))return;votedCount()===NOMS.length&&!single?finish():goNext()});
 $("wBack").addEventListener("click",()=>{if(single){closeOv($("wiz"));document.getElementById("noms").scrollIntoView();return}if(wi>0){wi--;renderWiz()}});
 
 // ===================== ДИАЛОГ =====================
@@ -976,6 +1001,20 @@ $("dYes").addEventListener("click",()=>dlgDone({v1:$("dI1").value,v2:$("dI2").va
 $("dNo").addEventListener("click",()=>dlgDone(null));
 $("ovDlg").addEventListener("click",e=>{if(e.target===$("ovDlg")){e.stopPropagation();dlgDone(null)}},true);
 
+// ===================== СИНХРОНИЗАЦИЯ (делает админка) =====================
+// Админка сообщает всем: какие заявки ещё на проверке и сколько реально проголосовало
+let syncT=null;
+function syncPublic(){
+  if(!st.admin||!st.allReady||!st.votesReady||!st.votersReady||!db)return;
+  clearTimeout(syncT);syncT=setTimeout(async()=>{
+    const pend=st.all.filter(n=>n.status==="pending").map(n=>n.id).sort();
+    const valid=Object.keys(VC()).length,off=Math.max(0,st.voters-valid);
+    const cur=st.set,same=JSON.stringify(pend)===JSON.stringify((cur.pendingIds||[]).slice().sort())&&(+cur.votersOffset||0)===off;
+    if(same)return;
+    try{await db.doc("settings/main").set({pendingIds:pend,pendingAt:Date.now(),votersOffset:off},{merge:true})}catch(e){console.error(e)}
+  },800);
+}
+
 // ===================== АДМИН-ПАНЕЛЬ =====================
 let aTab="pend",pSub="new",okCat="all",okQ="",lastPend=-1;
 function openAdmin(){openOv($("adm"));renderAdmin()}
@@ -991,7 +1030,22 @@ $("aOut").addEventListener("click",async e=>{e.preventDefault();await firebase.a
 $("aBar").addEventListener("click",e=>{const t=e.target.closest("[data-tab]");if(!t)return;aTab=t.dataset.tab;document.querySelectorAll("#aBar button").forEach(x=>x.classList.toggle("on",x===t));$("aBody").scrollTop=0;renderAdmin()});
 // голоса только за существующих (не удалённых и не отклонённых) номинантов
 function V(){const ids=new Map(st.all.filter(n=>n.status!=="rejected").map(n=>[n.id,n.cat]));const o={};for(const[u,p]of Object.entries(st.allVotes)){const q={};for(const k in p)if(ids.get(p[k])===k)q[k]=p[k];if(Object.keys(q).length)o[u]=q}return o}
-function tally(){const c={};for(const v of Object.values(V()))for(const k in v)c[v[k]]=(c[v[k]]||0)+1;return c}
+// засчитанные голоса: без аннулированных и (если включено) только полные — все 10 номинаций
+const onlyFull=()=>st.set.onlyFull===true;
+function VC(){const all=V(),ban=new Set(st.set.banned||[]),o={};for(const[u,p]of Object.entries(all)){if(ban.has(u))continue;if(onlyFull()&&!NOMS.every(x=>p[x.id]))continue;o[u]=p}return o}
+function tally(){const c={};for(const v of Object.values(VC()))for(const k in v)c[v[k]]=(c[v[k]]||0)+1;return c}
+// поиск накруток: одинаковые полные бюллетени пачкой (3+ за 15 минут)
+function suspects(){const all=V(),ban=new Set(st.set.banned||[]),g={},at=st.voteAt||{};
+  // 1) одинаковые полные бюллетени; 2) «короткие» голоса (1–2 номинации) за одного и того же человека
+  for(const[u,p]of Object.entries(all)){if(ban.has(u))continue;const ks=NOMS.filter(x=>p[x.id]);
+    if(ks.length===NOMS.length){const sig="F|"+NOMS.map(x=>p[x.id]).join("|");(g[sig]=g[sig]||[]).push(u)}
+    else if(ks.length<=2){for(const x of ks){const sig="S|"+x.id+"|"+p[x.id];(g[sig]=g[sig]||[]).push(u)}}}
+  const out=[];
+  for(const[sig,us]of Object.entries(g)){const short=sig[0]==="S",need=short?4:3,win=(short?10:15)*60000;if(us.length<need)continue;
+    const t=us.map(u=>({u,t:at[u]||0})).sort((a,b)=>a.t-b.t);let i=0;
+    for(let j=0;j<t.length;j++){while(t[j].t-t[i].t>win)i++;if(j-i+1>=need){const grp=t.slice(i,j+1);const prev=out.find(o=>o.sig===sig&&o.us.includes(grp[0].u));
+      if(prev){grp.forEach(x=>{if(!prev.us.includes(x.u))prev.us.push(x.u)});prev.t1=grp[grp.length-1].t}else out.push({sig,short,us:grp.map(x=>x.u),t0:grp[0].t,t1:grp[grp.length-1].t,p:all[grp[0].u],cat:short?sig.split("|")[1]:null,nid:short?sig.split("|")[2]:null})}}}
+  return out}
 const catTag=cat=>{const x=NOMS[NI[cat]];return x?`<span class="tagc" style="--c:${x.c}">${x.t}</span>`:`<span class="tagc">${esc(cat)}</span>`};
 function ncard(n,acts,extra){return `<div class="nc"><div class="top">${catTag(n.cat)}<span class="tagt">${ago(n.at)}</span></div>
   <div class="nm"><span class="av">${esc(ini(n.name))}</span><div><b>${esc(n.name)}</b><small>${esc(n.group||"без группы")}</small></div></div>${extra||""}<div class="acts2${acts.length===3?" two":""}">${acts.join("")}</div></div>`}
@@ -1011,7 +1065,7 @@ function renderAdmin(){
   if(!st.admin){$("aWho").textContent="AGRO AWARDS";$("aAva").textContent="A";$("aLoginT").textContent=isG?`Аккаунт ${u.email} не организатор. Попроси главного организатора добавить тебя.`:"Войди через Google-аккаунт организатора.";$("aGoogle").textContent=isG?"Войти другим аккаунтом":"Войти через Google";return}
   $("aWho").textContent=u.email+(st.owner?" · главный":"");$("aAva").textContent=(u.email[0]||"A").toUpperCase();
   const all=st.all,pend=all.filter(n=>n.status==="pending").sort((a,b)=>a.at-b.at),ok=all.filter(n=>n.status==="approved"),rej=all.filter(n=>n.status==="rejected").sort((a,b)=>b.at-a.at);
-  $("aS1").textContent=pend.length;$("aS2").textContent=ok.length;$("aS3").textContent=Object.keys(AV).length;
+  $("aS1").textContent=pend.length;$("aS2").textContent=ok.length;$("aS3").textContent=Object.keys(VC()).length;
   $("aBadge").textContent=pend.length;$("aBadge").classList.toggle("hide",!pend.length);
   if(lastPend>=0&&pend.length>lastPend){toast("Новая заявка на проверку 🔔");sfx.pick()}lastPend=pend.length;
   const tl=tally();let h="";
@@ -1039,7 +1093,12 @@ function renderAdmin(){
     const day=86400000,today=new Date();today.setHours(0,0,0,0);const days=[];for(let i=6;i>=0;i--){const d0=today.getTime()-i*day;days.push({d:new Date(d0),v:voters.filter(u=>{const t=(st.voteAt||{})[u]||0;return t>=d0&&t<d0+day}).length})}
     const mx3=Math.max(1,...days.map(d=>d.v)),wd=["вс","пн","вт","ср","чт","пт","сб"];
     const lastHour=voters.filter(u=>((st.voteAt||{})[u]||0)>Date.now()-3600000).length;
+    const SUS=suspects(),VCc=Object.keys(VC()).length,banN=(st.set.banned||[]).length;
     h=`<div class="ah"><h4>Статистика</h4></div>
+    <div class="sbox" style="border-color:${SUS.length?"#ff3d6e88":"#1fbf6366"}"><h5>${SUS.length?"⚠ Похоже на накрутку":"🛡 Защита"}</h5>
+      ${SUS.length?SUS.map((g,i)=>`<div class="nc" style="margin-bottom:10px"><b>${g.short?`${g.us.length} быстрых голосов за одного человека за ${Math.max(1,Math.round((g.t1-g.t0)/60000))} мин`:`${g.us.length} одинаковых бюллетеней за ${Math.max(1,Math.round((g.t1-g.t0)/60000))} мин`}</b><div class="info" style="color:#ffd36b">${g.short?`${esc(NOMS[NI[g.cat]].t)}: ${esc((st.all.find(n=>n.id===g.nid)||{}).name||"?")} — голосовали только за него и ушли`:`Все выбрали одних и тех же: ${esc(NOMS.slice(0,3).map(x=>(st.all.find(n=>n.id===g.p[x.id])||{}).name||"?").join(", "))}…`}</div><div class="acts2 two" style="grid-template-columns:1fr"><button class="btn danger" data-a="banGroup" data-i="${i}">Аннулировать ${g.us.length-1} (оставить 1)</button></div></div>`).join(""):`<p class="sub" style="margin:0">Подозрительных пачек голосов не найдено.</p>`}
+      <p class="sub" style="margin:10px 0 0;font-size:14px">Засчитано голосов: <b style="color:#fff">${VCc}</b>${onlyFull()?" (только прошедшие все 10)":""} · аннулировано: <b style="color:#fff">${banN}</b></p>
+    </div>
     <div class="sgrid">
       <div class="sg hl"><b>${voters.length}</b><span>проголосовали</span><small>+${lastHour} за последний час</small></div>
       <div class="sg hl2"><b>${picksAll.length}</b><span>всего голосов</span><small>${counted} засчитано · ${waiting} ждут одобрения</small></div>
@@ -1051,10 +1110,13 @@ function renderAdmin(){
     <div class="sbox"><h5>Активность за неделю</h5><div class="days">${days.map(d=>`<div><b>${d.v}</b><i style="height:${Math.max(4,d.v/mx3*100)}%"></i><small>${wd[d.d.getDay()]} ${d.d.getDate()}</small></div>`).join("")}</div><p class="sub" style="margin:10px 0 0;font-size:13px">По дню последнего голоса каждого человека</p></div>
     <div class="sbox"><h5>Голосов по номинациям</h5>${byCat.map(r=>`<div class="srow"><span class="t">${r.x.t}</span><span class="b"><i style="transform:scaleX(${r.v/mx})"></i></span><b>${r.v}</b></div>`).join("")}</div>
     <div class="sbox"><h5>Номинантов по номинациям</h5>${nomCat.map(r=>`<div class="srow"><span class="t">${r.x.t}</span><span class="b"><i style="transform:scaleX(${r.v/mx2})"></i></span><b>${r.v}</b></div>`).join("")}</div>
-    <div class="dbtns"><button class="btn g" data-a="copystat">Скопировать статистику</button><button class="btn g" data-a="gores">Итоги →</button></div>`;
+    <div class="dbtns"><button class="btn g" data-a="copystat">Скопировать статистику</button><button class="btn g" data-a="gores">Итоги →</button></div>
+    <details class="sbox" style="margin-top:12px"><summary style="font:800 15px Unbounded,sans-serif">Все голоса (${voters.length}) — ручная проверка</summary>
+      ${voters.sort((a,b)=>((st.voteAt||{})[b]||0)-((st.voteAt||{})[a]||0)).map(u=>{const p=AV[u],n=NOMS.filter(x=>p[x.id]).length,isB=(st.set.banned||[]).includes(u);return `<div class="arow"><div><b>Голос #${esc(u.slice(0,6))}</b><small>${n}/10 номинаций · ${ago((st.voteAt||{})[u]||0)}${isB?" · аннулирован":""}</small></div><button class="btn ${isB?"g":"del"}" data-a="${isB?"unban":"ban"}" data-id="${esc(u)}">${isB?"Вернуть":"Аннулировать"}</button></div>`}).join("")}
+    </details>`;
   }else if(aTab==="res"){
     const s=st.set;
-    h=`<div class="ah"><h4>Итоги</h4></div><p class="sub">Видно только организаторам. Всего проголосовало: <b style="color:#fff">${Object.keys(AV).length}</b></p>
+    h=`<div class="ah"><h4>Итоги</h4></div><p class="sub">Видно только организаторам. Засчитано голосов: <b style="color:#fff">${Object.keys(VC()).length}</b>${onlyFull()?" — только прошедшие все 10 номинаций":""}</p>
     <div class="dbtns" style="margin-bottom:16px"><button class="btn ${s.reveal?"g":"ok"}" data-a="${s.reveal?"hide":"reveal"}">${s.reveal?"Скрыть победителей":"🏆 Объявить"}</button><button class="btn g" data-a="copyres">Скопировать</button></div>`
     +NOMS.map(x=>{const l=ok.filter(n=>n.cat===x.id).map(n=>({n,v:tl[n.id]||0})).sort((a,b)=>b.v-a.v),mx=Math.max(1,...l.map(r=>r.v)),top=l.slice(0,3),rest=l.slice(3),med=["🥇","🥈","🥉"];
       return `<div class="res"><h5><span class="ic" style="background:${x.c}">${icon(x.i)}</span>${x.t}</h5>${l.length?`<div class="pod">${top.map((r,i)=>`<div><i>${med[i]}</i><b>${esc(r.n.name)}</b><span>${r.v}</span></div>`).join("")}</div>`+rest.map(r=>`<div class="rr"><div class="bar"><i style="transform:scaleX(${r.v/mx})"></i><span>${esc(r.n.name)}</span></div><b>${r.v}</b></div>`).join(""):`<p class="sub" style="margin:0">Нет номинантов</p>`}</div>`}).join("");
@@ -1062,9 +1124,12 @@ function renderAdmin(){
     const s=st.set;
     h=`<div class="ah"><h4>Настройки</h4></div>
     <label class="tg2"><span><b>Выдвижение</b><small>${s.nominate?"Открыто — можно предлагать номинантов":"Закрыто"}</small></span><span class="sw"><input type="checkbox" data-s="nominate" ${s.nominate?"checked":""}><i></i></span></label>
+    <label class="tg2"><span><b>Считать только полные голоса</b><small>${s.onlyFull===true?"Засчитываются только те, кто прошёл все 10 номинаций":"Выключено — каждый голос считается в своей номинации"}</small></span><span class="sw"><input type="checkbox" data-s="onlyFull" ${s.onlyFull===true?"checked":""}><i></i></span></label>
     <label class="tg2"><span><b>Голосование</b><small>${s.voting?"Открыто · закрывается только этим переключателем":"Закрыто"}</small></span><span class="sw"><input type="checkbox" data-s="voting" ${s.voting?"checked":""}><i></i></span></label>
     <div class="tg2" data-a="copyadm"><span><b>Ссылка на админку</b><small>Нажми, чтобы скопировать</small></span><span style="font-size:22px">📋</span></div>
-    <div class="tg2" data-a="copysite"><span><b>Ссылка на сайт</b><small>Для чатов групп</small></span><span style="font-size:22px">🔗</span></div>`;
+    <div class="tg2" data-a="copysite"><span><b>Ссылка на сайт</b><small>Для чатов групп</small></span><span style="font-size:22px">🔗</span></div>
+    <div class="agrp">Перед запуском</div>
+    <div class="tg2" data-a="reset" style="border-color:#ff3d6e66"><span><b style="color:#ff8aa5">Очистить тестовые данные</b><small>Удалит все голоса и всех номинантов, счётчики станут 0</small></span><span style="font-size:22px">🧹</span></div>`;
     if(st.owner){
       h+=`<div class="agrp">Организаторы</div><p class="sub">Впиши Gmail — человек сможет войти в админку.</p>
       <div class="ain"><input id="admMail" type="email" placeholder="почта@gmail.com" autocomplete="off" autocapitalize="none"><button class="btn v" data-a="addadm">Добавить</button></div>
@@ -1098,6 +1163,18 @@ $("aView").addEventListener("click",async e=>{
     else if(a==="copyres"){const tl=tally();const t="Итоги AGRO AWARDS\n\n"+NOMS.map(x=>x.t+":\n"+st.all.filter(n=>n.status==="approved"&&n.cat===x.id).sort((p,q)=>(tl[q.id]||0)-(tl[p.id]||0)).map((n,i)=>`  ${i+1}. ${n.name} — ${tl[n.id]||0}`).join("\n")).join("\n\n");try{await navigator.clipboard.writeText(t);toast("Итоги скопированы")}catch(_){toast("Не получилось скопировать")}}
     else if(a==="copyadm"){try{await navigator.clipboard.writeText(url+"#admin");toast("Ссылка на админку скопирована")}catch(_){toast(url+"#admin")}}
     else if(a==="copysite"){copyLink()}
+    else if(a==="ban"){const r=await ask({title:"Аннулировать голос?",text:"Голос не будет учитываться, а с этого браузера больше нельзя будет голосовать.",ok:"Аннулировать",danger:true});if(!r)return;await db.doc("settings/main").set({banned:firebase.firestore.FieldValue.arrayUnion(id)},{merge:true});toast("Голос аннулирован")}
+    else if(a==="unban"){const b2=(st.set.banned||[]).filter(x=>x!==id);await db.doc("settings/main").set({banned:b2},{merge:true});toast("Голос возвращён")}
+    else if(a==="banGroup"){const g=suspects()[+b.dataset.i];if(!g)return;const ids=g.us.slice(1);const r=await ask({title:`Аннулировать ${ids.length} голосов?`,text:"Первый голос из пачки останется, остальные не будут учитываться.",ok:"Аннулировать",danger:true});if(!r)return;await db.doc("settings/main").set({banned:firebase.firestore.FieldValue.arrayUnion(...ids)},{merge:true});toast("Аннулировано: "+ids.length)}
+    else if(a==="reset"){
+      const r=await ask({title:"Очистить всё?",text:`Удалятся все голоса (${Object.keys(st.allVotes).length}) и все номинанты и заявки (${st.all.length}). Это нельзя отменить. Делай только перед запуском.`,f1:{ph:"Напиши: ОЧИСТИТЬ",hint:"Для подтверждения"},ok:"Очистить",danger:true});
+      if(!r)return;if(r.v1.trim().toUpperCase()!=="ОЧИСТИТЬ"){toast("Не подтверждено — ничего не удалено");return}
+      toast("Очищаю…");
+      for(const id of Object.keys(st.allVotes))await db.doc("votes/"+id).delete();
+      for(const n of st.all)await db.doc("nominees/"+n.id).delete();
+      await db.doc("settings/main").set({pendingIds:[],pendingAt:Date.now(),votersOffset:st.voters,reveal:false,winners:{},banned:[]},{merge:true});
+      st.myPend={};ls.set("myPend","{}");
+      toast("Готово — всё чисто, счётчики на нуле ✓");sfx.win()}
     else if(a==="gores"){aTab="res";document.querySelectorAll("#aBar button").forEach(x=>x.classList.toggle("on",x.dataset.tab==="res"));$("aBody").scrollTop=0;renderAdmin()}
     else if(a==="copystat"){const AV=V(),v=Object.keys(AV),full=v.filter(u=>NOMS.every(x=>AV[u][x.id])).length;const t=`Статистика AGRO AWARDS\nПроголосовали: ${v.length}\nПрошли все 10: ${full}\nНоминантов: ${st.all.filter(n=>n.status==="approved").length}\nЗаявок ждут: ${st.all.filter(n=>n.status==="pending").length}\n\n`+NOMS.map(x=>`${x.t}: ${v.filter(u=>AV[u][x.id]).length} голосов`).join("\n");try{await navigator.clipboard.writeText(t);toast("Статистика скопирована")}catch(_){toast("Не получилось скопировать")}}
     else if(a==="addadm"){const m=$("admMail").value.trim().toLowerCase();if(!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/.test(m)){toast("Впиши правильный email");return}await db.doc("admins/"+m).set({by:st.user.email,at:Date.now()});toast("Добавлен ✓ Пусть войдёт через Google с этой почтой");sfx.pick()}
@@ -1111,15 +1188,15 @@ st.myPend=(()=>{try{return JSON.parse(ls.get("myPend")||"{}")}catch(_){return{}}
 function stopAll(arr){arr.forEach(f=>{try{f()}catch(_){}});arr.length=0}
 function onUser(u){
   stopAll(unsubUser);stopAll(unsubAdmin);
-  st.user=u;st.uid=u?u.uid:null;st.admin=false;st.owner=false;st.picks={};st.all=[];st.allVotes={};st.admins=[];
+  st.user=u;st.uid=u?u.uid:null;st.admin=false;st.owner=false;st.picks={};st.all=[];st.allVotes={};st.admins=[];st.allReady=false;st.votesReady=false;
   renderPage();renderAdmin();
   if(!u){firebase.auth().signInAnonymously().catch(e=>console.error(e));return}
   unsubUser.push(db.doc("votes/"+u.uid).onSnapshot(s=>{st.picks=(s.exists&&s.data().picks)||{};renderPage();if($("wiz").classList.contains("open")&&!saving&&$("wFin").classList.contains("hide"))renderWiz(false)},()=>{}));
   if(!u.isAnonymous&&u.email){
     const em=u.email.toLowerCase();st.owner=em===OWNER_EMAIL;
     const go=()=>{st.admin=true;renderAdmin();
-      unsubAdmin.push(db.collection("nominees").onSnapshot(s=>{st.all=s.docs.map(d=>({id:d.id,...d.data()}));renderAdmin()},e=>console.error(e)));
-      unsubAdmin.push(db.collection("votes").onSnapshot(s=>{st.allVotes={};st.voteAt={};s.docs.forEach(d=>{const v=d.data();if(v.picks){st.allVotes[d.id]=v.picks;st.voteAt[d.id]=+v.at||0}});renderAdmin()},e=>console.error(e)));
+      unsubAdmin.push(db.collection("nominees").onSnapshot(s=>{st.all=s.docs.map(d=>({id:d.id,...d.data()}));if(!s.metadata.fromCache)st.allReady=true;renderAdmin();syncPublic()},e=>console.error(e)));
+      unsubAdmin.push(db.collection("votes").onSnapshot(s=>{st.allVotes={};st.voteAt={};s.docs.forEach(d=>{const v=d.data();if(v.picks){st.allVotes[d.id]=v.picks;st.voteAt[d.id]=+v.at||0}});if(!s.metadata.fromCache)st.votesReady=true;renderAdmin();syncPublic()},e=>console.error(e)));
       if(st.owner) unsubAdmin.push(db.collection("admins").onSnapshot(s=>{st.admins=s.docs.map(d=>d.id);renderAdmin()},()=>{}));};
     if(st.owner) go(); else db.doc("admins/"+em).get().then(d=>{if(d.exists)go();else renderAdmin()}).catch(()=>renderAdmin());
   }
@@ -1134,13 +1211,17 @@ function onUser(u){
       for(const n of st.noms) if(st.myPend[n.id]){delete st.myPend[n.id];ls.set("myPend",JSON.stringify(st.myPend))}
       if(!s.metadata.fromCache)st.ready=true;renderPage();if($("wiz").classList.contains("open")&&!$("wMain").classList.contains("hide")&&!saving)renderWiz(false);
     },e=>{console.error(e);fail()});
-    db.doc("settings/main").onSnapshot(s=>{st.set={nominate:true,voting:true,reveal:false,winners:{},...(s.exists?s.data():{})};renderPage();renderAdmin()},()=>{});
-    db.doc("stats/voters").onSnapshot(s=>{st.voters=s.exists?(s.data().list||[]).length:0;renderPage()},()=>{});
+    db.doc("settings/main").onSnapshot(s=>{st.set={nominate:true,voting:true,reveal:false,winners:{},banned:[],...(s.exists?s.data():{})};renderPage();renderAdmin()},()=>{});
+    db.doc("stats/voters").onSnapshot(s=>{st.voters=s.exists?(s.data().list||[]).length:0;st.votersReady=!s.metadata.fromCache;renderPage();syncPublic()},()=>{});
     firebase.auth().onAuthStateChanged(onUser);
     setTimeout(()=>{if(!st.ready)fail()},10000);
   }catch(e){console.error(e);fail()}
 })();
 renderPage();checkHash();tickCd();
+// автообновление: если на сервере новая версия сайта — перезагружаемся
+async function checkVersion(){try{const r=await fetch(location.pathname+"?nocache="+Date.now(),{cache:"no-store"});const t=await r.text();const m=t.match(/const VERSION = "([^"]+)"/);if(m&&m[1]!==VERSION&&!stack.length){location.replace(location.pathname+"?v="+encodeURIComponent(m[1])+location.hash)}}catch(_){}}
+setTimeout(checkVersion,3000);setInterval(checkVersion,5*60000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkVersion()});
 }
 </script>
 </body>
