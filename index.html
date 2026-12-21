@@ -585,7 +585,7 @@ footer a.admlink{display:inline-block;margin-top:18px;color:#6f7fa6;font-size:14
       <p class="note" id="aLoginN"></p>
     </div>
     <div id="aPanel" class="hide">
-      <div class="astat"><div><b id="aS1">0</b><span>заявок</span></div><div><b id="aS2">0</b><span>номинантов</span></div><div><b id="aS3">0</b><span>голосов</span></div></div>
+      <div class="astat"><div><b id="aS1">0</b><span>заявок</span></div><div><b id="aS2">0</b><span>номинантов</span></div><div><b id="aS3">0</b><span>проголосовали</span></div></div>
       <div id="aView"></div>
       <p class="sub" style="margin-top:24px;text-align:center"><a href="#" id="aOut" style="color:var(--sky)">Выйти из админки</a></p>
     </div>
@@ -631,7 +631,7 @@ const FIREBASE_CONFIG = {
   messagingSenderId: "368905796111",
   appId: "1:368905796111:web:6bc656426ddd90c4dfc17a"
 };
-const VERSION = "2026-12-21-3"; // меняется при каждом обновлении сайта
+const VERSION = "2026-12-21-4"; // меняется при каждом обновлении сайта
 const OWNER_EMAIL = "makemny302@gmail.com"; // главный организатор — может добавлять админов
 const DEADLINE = "2026-12-23T16:00:00+05:00";  // конец голосования (время Казахстана)
 const DEADLINE_TXT = "среды, 23 декабря, 16:00";
@@ -1029,10 +1029,10 @@ $("aGoogle").addEventListener("click",async()=>{
 $("aOut").addEventListener("click",async e=>{e.preventDefault();await firebase.auth().signOut();toast("Ты вышел из админки")});
 $("aBar").addEventListener("click",e=>{const t=e.target.closest("[data-tab]");if(!t)return;aTab=t.dataset.tab;document.querySelectorAll("#aBar button").forEach(x=>x.classList.toggle("on",x===t));$("aBody").scrollTop=0;renderAdmin()});
 // голоса только за существующих (не удалённых и не отклонённых) номинантов
-function V(){const ids=new Map(st.all.filter(n=>n.status!=="rejected").map(n=>[n.id,n.cat]));const o={};for(const[u,p]of Object.entries(st.allVotes)){const q={};for(const k in p)if(ids.get(p[k])===k)q[k]=p[k];if(Object.keys(q).length)o[u]=q}return o}
+function V(onlyApproved){const ids=new Map(st.all.filter(n=>onlyApproved?n.status==="approved":n.status!=="rejected").map(n=>[n.id,n.cat]));const o={};for(const[u,p]of Object.entries(st.allVotes)){const q={};for(const k in p)if(ids.get(p[k])===k)q[k]=p[k];if(Object.keys(q).length)o[u]=q}return o}
 // засчитанные голоса: без аннулированных и (если включено) только полные — все 10 номинаций
 const onlyFull=()=>st.set.onlyFull===true;
-function VC(){const all=V(),ban=new Set(st.set.banned||[]),o={};for(const[u,p]of Object.entries(all)){if(ban.has(u))continue;if(onlyFull()&&!NOMS.every(x=>p[x.id]))continue;o[u]=p}return o}
+function VC(){const all=V(true),ban=new Set(st.set.banned||[]),o={};for(const[u,p]of Object.entries(all)){if(ban.has(u))continue;if(onlyFull()&&!NOMS.every(x=>p[x.id]))continue;o[u]=p}return o}
 function tally(){const c={};for(const v of Object.values(VC()))for(const k in v)c[v[k]]=(c[v[k]]||0)+1;return c}
 // поиск накруток: одинаковые полные бюллетени пачкой (3+ за 15 минут)
 function suspects(){const all=V(),ban=new Set(st.set.banned||[]),g={},at=st.voteAt||{};
@@ -1083,12 +1083,14 @@ function renderAdmin(){
     <div class="chips"><button class="chip${okCat==="all"?" on":""}" data-cat="all">Все · ${ok.length}</button>${NOMS.map(x=>`<button class="chip${okCat===x.id?" on":""}" data-cat="${x.id}">${x.t} · ${ok.filter(n=>n.cat===x.id).length}</button>`).join("")}</div>`;
     h+=list.length?list.map(n=>ncard(n,[AB.hide(n.id),AB.edit(n.id),AB.del(n.id)],`<div class="info">${tl[n.id]||0} ${plural(tl[n.id]||0,"голос","голоса","голосов")}</div>`)).join(""):`<div class="empty2"><p>${okQ?"Никого не нашли":"Пока никого"}</p></div>`;
   }else if(aTab==="stat"){
-    const voters=Object.keys(AV),okIds=new Set(ok.map(n=>n.id));
-    const picksAll=voters.flatMap(u=>Object.entries(AV[u]));
-    const counted=picksAll.filter(([c,id])=>okIds.has(id)).length,waiting=picksAll.filter(([c,id])=>!okIds.has(id)&&st.all.some(n=>n.id===id&&n.status==="pending")).length;
-    const full=voters.filter(u=>NOMS.every(x=>AV[u][x.id])).length,pct=voters.length?Math.round(full/voters.length*100):0;
+    // всё считаем только по засчитанным голосам (за одобренных номинантов, без аннулированных)
+    const CV=VC(),voters=Object.keys(CV),ban=new Set(st.set.banned||[]),pendIds=new Set(pend.map(n=>n.id));
+    const picksAll=voters.flatMap(u=>Object.entries(CV[u]));
+    const waitV=Object.keys(AV).filter(u=>!ban.has(u)&&Object.values(AV[u]).some(id=>pendIds.has(id)));
+    const waiting=waitV.reduce((s,u)=>s+Object.values(AV[u]).filter(id=>pendIds.has(id)).length,0),waitOnly=waitV.filter(u=>!CV[u]).length;
+    const full=voters.filter(u=>NOMS.every(x=>CV[u][x.id])).length,pct=voters.length?Math.round(full/voters.length*100):0;
     const avg=voters.length?(picksAll.length/voters.length).toFixed(1):"0";
-    const byCat=NOMS.map(x=>({x,v:voters.filter(u=>AV[u][x.id]).length})),mx=Math.max(1,...byCat.map(r=>r.v));
+    const byCat=NOMS.map(x=>({x,v:voters.filter(u=>CV[u][x.id]).length})),mx=Math.max(1,...byCat.map(r=>r.v));
     const nomCat=NOMS.map(x=>({x,v:ok.filter(n=>n.cat===x.id).length})),mx2=Math.max(1,...nomCat.map(r=>r.v));
     const day=86400000,today=new Date();today.setHours(0,0,0,0);const days=[];for(let i=6;i>=0;i--){const d0=today.getTime()-i*day;days.push({d:new Date(d0),v:voters.filter(u=>{const t=(st.voteAt||{})[u]||0;return t>=d0&&t<d0+day}).length})}
     const mx3=Math.max(1,...days.map(d=>d.v)),wd=["вс","пн","вт","ср","чт","пт","сб"];
@@ -1097,11 +1099,11 @@ function renderAdmin(){
     h=`<div class="ah"><h4>Статистика</h4></div>
     <div class="sbox" style="border-color:${SUS.length?"#ff3d6e88":"#1fbf6366"}"><h5>${SUS.length?"⚠ Похоже на накрутку":"🛡 Защита"}</h5>
       ${SUS.length?SUS.map((g,i)=>`<div class="nc" style="margin-bottom:10px"><b>${g.short?`${g.us.length} быстрых голосов за одного человека за ${Math.max(1,Math.round((g.t1-g.t0)/60000))} мин`:`${g.us.length} одинаковых бюллетеней за ${Math.max(1,Math.round((g.t1-g.t0)/60000))} мин`}</b><div class="info" style="color:#ffd36b">${g.short?`${esc(NOMS[NI[g.cat]].t)}: ${esc((st.all.find(n=>n.id===g.nid)||{}).name||"?")} — голосовали только за него и ушли`:`Все выбрали одних и тех же: ${esc(NOMS.slice(0,3).map(x=>(st.all.find(n=>n.id===g.p[x.id])||{}).name||"?").join(", "))}…`}</div><div class="acts2 two" style="grid-template-columns:1fr"><button class="btn danger" data-a="banGroup" data-i="${i}">Аннулировать ${g.us.length-1} (оставить 1)</button></div></div>`).join(""):`<p class="sub" style="margin:0">Подозрительных пачек голосов не найдено.</p>`}
-      <p class="sub" style="margin:10px 0 0;font-size:14px">Засчитано голосов: <b style="color:#fff">${VCc}</b>${onlyFull()?" (только прошедшие все 10)":""} · аннулировано: <b style="color:#fff">${banN}</b></p>
+      <p class="sub" style="margin:10px 0 0;font-size:14px">Аннулировано: <b style="color:#fff">${banN}</b>${onlyFull()?" · считаются только прошедшие все 10":""}</p>
     </div>
     <div class="sgrid">
-      <div class="sg hl"><b>${voters.length}</b><span>проголосовали</span><small>+${lastHour} за последний час</small></div>
-      <div class="sg hl2"><b>${picksAll.length}</b><span>всего голосов</span><small>${counted} засчитано · ${waiting} ждут одобрения</small></div>
+      <div class="sg hl"><b>${voters.length}</b><span>проголосовали</span><small>${waitOnly?`ещё ${waitOnly} ждут одобрения своих заявок`:`+${lastHour} за последний час`}</small></div>
+      <div class="sg hl2"><b>${picksAll.length}</b><span>засчитано голосов</span><small>${waiting?`ещё ${waiting} ждут одобрения номинанта`:"за одобренных номинантов"}</small></div>
       <div class="sg"><b>${full}</b><span>прошли все 10</span><small>${pct}% от проголосовавших</small></div>
       <div class="sg"><b>${avg}</b><span>номинаций в среднем</span><small>из 10</small></div>
       <div class="sg"><b>${ok.length}</b><span>номинантов</span><small>одобрено</small></div>
@@ -1176,7 +1178,7 @@ $("aView").addEventListener("click",async e=>{
       st.myPend={};ls.set("myPend","{}");
       toast("Готово — всё чисто, счётчики на нуле ✓");sfx.win()}
     else if(a==="gores"){aTab="res";document.querySelectorAll("#aBar button").forEach(x=>x.classList.toggle("on",x.dataset.tab==="res"));$("aBody").scrollTop=0;renderAdmin()}
-    else if(a==="copystat"){const AV=V(),v=Object.keys(AV),full=v.filter(u=>NOMS.every(x=>AV[u][x.id])).length;const t=`Статистика AGRO AWARDS\nПроголосовали: ${v.length}\nПрошли все 10: ${full}\nНоминантов: ${st.all.filter(n=>n.status==="approved").length}\nЗаявок ждут: ${st.all.filter(n=>n.status==="pending").length}\n\n`+NOMS.map(x=>`${x.t}: ${v.filter(u=>AV[u][x.id]).length} голосов`).join("\n");try{await navigator.clipboard.writeText(t);toast("Статистика скопирована")}catch(_){toast("Не получилось скопировать")}}
+    else if(a==="copystat"){const AV=VC(),v=Object.keys(AV),full=v.filter(u=>NOMS.every(x=>AV[u][x.id])).length;const t=`Статистика AGRO AWARDS\nПроголосовали: ${v.length}\nПрошли все 10: ${full}\nНоминантов: ${st.all.filter(n=>n.status==="approved").length}\nЗаявок ждут: ${st.all.filter(n=>n.status==="pending").length}\n\n`+NOMS.map(x=>`${x.t}: ${v.filter(u=>AV[u][x.id]).length} голосов`).join("\n");try{await navigator.clipboard.writeText(t);toast("Статистика скопирована")}catch(_){toast("Не получилось скопировать")}}
     else if(a==="addadm"){const m=$("admMail").value.trim().toLowerCase();if(!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/.test(m)){toast("Впиши правильный email");return}await db.doc("admins/"+m).set({by:st.user.email,at:Date.now()});toast("Добавлен ✓ Пусть войдёт через Google с этой почтой");sfx.pick()}
     else if(a==="deladm"){const r=await ask({title:"Убрать организатора?",text:id,ok:"Убрать",danger:true});if(!r)return;await db.doc("admins/"+id).delete();toast("Убран")}
   }catch(err){console.error(err);toast("Ошибка: "+(err.code||"не получилось"));sfx.err()}
@@ -1211,7 +1213,7 @@ function onUser(u){
       for(const n of st.noms) if(st.myPend[n.id]){delete st.myPend[n.id];ls.set("myPend",JSON.stringify(st.myPend))}
       if(!s.metadata.fromCache)st.ready=true;renderPage();if($("wiz").classList.contains("open")&&!$("wMain").classList.contains("hide")&&!saving)renderWiz(false);
     },e=>{console.error(e);fail()});
-    db.doc("settings/main").onSnapshot(s=>{st.set={nominate:true,voting:true,reveal:false,winners:{},banned:[],...(s.exists?s.data():{})};renderPage();renderAdmin()},()=>{});
+    db.doc("settings/main").onSnapshot(s=>{st.set={nominate:true,voting:true,reveal:false,winners:{},banned:[],...(s.exists?s.data():{})};renderPage();renderAdmin();syncPublic()},()=>{});
     db.doc("stats/voters").onSnapshot(s=>{st.voters=s.exists?(s.data().list||[]).length:0;st.votersReady=!s.metadata.fromCache;renderPage();syncPublic()},()=>{});
     firebase.auth().onAuthStateChanged(onUser);
     setTimeout(()=>{if(!st.ready)fail()},10000);
