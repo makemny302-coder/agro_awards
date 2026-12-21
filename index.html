@@ -130,7 +130,7 @@ nav .btn{min-height:44px;padding:0 20px;font-size:15px}
       <div><b id="cdD">0</b><small>дней</small></div><div><b id="cdH">00</b><small>часов</small></div><div><b id="cdM">00</b><small>минут</small></div><div><b id="cdS">00</b><small>секунд</small></div>
     </div>
     <p class="cdt" id="cdT">до конца голосования · среда, 23 декабря, 16:00</p>
-    <p class="lead">Главная премия колледжа. Пройди все 10 номинаций по очереди — это займёт пару минут.</p>
+    <p class="lead">Главная премия колледжа. Пройди все 11 номинаций по очереди — это займёт пару минут.</p>
     <div class="acts">
       <button class="btn v" data-act="vote">Начать голосование</button>
       <button class="btn n" data-act="nom">Выдвинуть номинанта</button>
@@ -159,7 +159,7 @@ nav .btn{min-height:44px;padding:0 20px;font-size:15px}
 @media(max-width:600px){.live .wrap{grid-template-columns:1fr 1fr}.lv:first-child{grid-column:span 2}}
 </style>
 <section class="live"><div class="wrap">
-  <div class="lv"><b>10</b><span>номинаций</span></div>
+  <div class="lv"><b>11</b><span>номинаций</span></div>
   <div class="lv"><b id="sNom">–</b><span>номинантов</span></div>
   <div class="lv hot"><b id="sVot">–</b><span><i class="dot"></i>уже проголосовали</span></div>
 </div></section>
@@ -218,7 +218,7 @@ nav .btn{min-height:44px;padding:0 20px;font-size:15px}
 </style>
 <section class="noms" id="noms"><div class="wrap">
   <div class="head"><h2 class="chrome">Номинации</h2><p>Нажми на любую — или пройди все по очереди кнопкой «Начать голосование».</p></div>
-  <div class="pg" id="pg"><div class="pgt"><span id="pTxt">Ты проголосовал в 0 из 10</span><b id="pPct">0%</b></div><div class="pgb"><i id="pBar"></i></div></div>
+  <div class="pg" id="pg"><div class="pgt"><span id="pTxt">Ты проголосовал в 0 из 11</span><b id="pPct">0%</b></div><div class="pgb"><i id="pBar"></i></div></div>
   <div class="royal" id="royal"></div>
   <div class="grid" id="grid"></div>
 </div></section>
@@ -258,7 +258,7 @@ nav .btn{min-height:44px;padding:0 20px;font-size:15px}
   <h2 class="chrome">Как участвовать</h2>
   <p>Всё с телефона за пару минут. Регистрироваться не нужно.</p>
   <div class="steps">
-    <div class="step"><div class="num">1</div><h3>Нажми «Начать»</h3><p>Прими правила — и сайт сам проведёт тебя по всем 10 номинациям.</p></div>
+    <div class="step"><div class="num">1</div><h3>Нажми «Начать»</h3><p>Прими правила — и сайт сам проведёт тебя по всем 11 номинациям.</p></div>
     <div class="step"><div class="num">2</div><h3>Выбери или предложи</h3><p>В каждой номинации нажми на имя. Нет твоего человека — впиши его сам.</p></div>
     <div class="step"><div class="num">3</div><h3>Приходи на церемонию</h3><p>Победителей объявим со сцены и покажем здесь.</p></div>
   </div>
@@ -437,7 +437,7 @@ footer a.admlink{display:inline-block;margin-top:18px;color:#6f7fa6;font-size:14
 <div class="wiz" id="wiz" role="dialog" aria-modal="true" aria-label="Голосование">
   <div class="wtop">
     <button class="x" data-close aria-label="Закрыть">×</button>
-    <div class="wstep"><span id="wStep">Номинация <b>1</b> из 10</span><div class="wbar"><i id="wBar"></i></div></div>
+    <div class="wstep"><span id="wStep">Номинация <b>1</b> из 11</span><div class="wbar"><i id="wBar"></i></div></div>
   </div>
   <div class="wbody" id="wBody"><div>
     <div id="wMain">
@@ -631,13 +631,13 @@ const FIREBASE_CONFIG = {
   messagingSenderId: "368905796111",
   appId: "1:368905796111:web:6bc656426ddd90c4dfc17a"
 };
-const VERSION = "2026-12-21-4"; // меняется при каждом обновлении сайта
+const VERSION = "2026-12-21-5"; // меняется при каждом обновлении сайта
 const OWNER_EMAIL = "makemny302@gmail.com"; // главный организатор — может добавлять админов
 const DEADLINE = "2026-12-23T16:00:00+05:00";  // конец голосования (время Казахстана)
 const DEADLINE_TXT = "среды, 23 декабря, 16:00";
 
 const RULES = [
-  ["Пройди все 10 номинаций","В каждой выбери номинанта или предложи своего. Каждый голос засчитывается в своей номинации — но пройти все займёт всего 2 минуты."],
+  ["Пройди все 11 номинаций","В каждой выбери номинанта или предложи своего. Каждый голос засчитывается в своей номинации — но пройти все займёт всего 2 минуты."],
   ["Один человек — один голос","Голосуй только со своего телефона. Голос можно поменять, пока голосование открыто."],
   ["Только реальные люди","Выдвигай студентов и мастеров нашего колледжа: имя и фамилия, без кличек и выдуманных имён."],
   ["Без оскорблений и мата","Заявки с издёвками, матом или шутками над людьми отклоняются."],
@@ -655,7 +655,8 @@ const I={
   tractor:'<circle cx="7" cy="16" r="4"/><circle cx="18" cy="17" r="2.5"/><path d="M5 12V6h6l2 6h6v4M11 6v6"/>',
   chef:'<path d="M7 14v6h10v-6M7 14a4 4 0 0 1-1-7.5A4 4 0 0 1 12 4a4 4 0 0 1 6 2.5A4 4 0 0 1 17 14z"/>',
   spark:'<path d="M12 2v5M12 17v5M2 12h5M17 12h5M5 5l3 3M16 16l3 3M19 5l-3 3M8 16l-3 3"/>',
-  needle:'<path d="M4 20L18 6M16 4a2 2 0 1 1 4 4"/><path d="M4 14c4 0 6 2 6 6"/>'
+  needle:'<path d="M4 20L18 6M16 4a2 2 0 1 1 4 4"/><path d="M4 14c4 0 6 2 6 6"/>',
+  tour:'<path d="M2 20l7-12 4 6 3-4 6 10z"/><circle cx="17" cy="5" r="2"/>'
 };
 const S="#1f4fd8",B="#a3163c",K="#3aa8e6";
 const NOMS=[
@@ -669,6 +670,7 @@ const NOMS=[
   {id:"chef",t:"Повар-кондитер года",d:"Тот, чьи блюда и торты хочется заказать ещё.",i:"chef",c:B},
   {id:"weld",t:"Сварщик года",d:"Самый ровный шов и золотые руки.",i:"spark",c:S},
   {id:"sew",t:"Швея года",d:"Лучшие работы, крой и строчка.",i:"needle",c:K},
+  {id:"tour",t:"Турист года",d:"Лучший на маршруте: походы, экскурсии и любовь к родному краю.",i:"tour",c:B},
 ];
 const NI=Object.fromEntries(NOMS.map((x,i)=>[x.id,i]));
 
@@ -1099,13 +1101,13 @@ function renderAdmin(){
     h=`<div class="ah"><h4>Статистика</h4></div>
     <div class="sbox" style="border-color:${SUS.length?"#ff3d6e88":"#1fbf6366"}"><h5>${SUS.length?"⚠ Похоже на накрутку":"🛡 Защита"}</h5>
       ${SUS.length?SUS.map((g,i)=>`<div class="nc" style="margin-bottom:10px"><b>${g.short?`${g.us.length} быстрых голосов за одного человека за ${Math.max(1,Math.round((g.t1-g.t0)/60000))} мин`:`${g.us.length} одинаковых бюллетеней за ${Math.max(1,Math.round((g.t1-g.t0)/60000))} мин`}</b><div class="info" style="color:#ffd36b">${g.short?`${esc(NOMS[NI[g.cat]].t)}: ${esc((st.all.find(n=>n.id===g.nid)||{}).name||"?")} — голосовали только за него и ушли`:`Все выбрали одних и тех же: ${esc(NOMS.slice(0,3).map(x=>(st.all.find(n=>n.id===g.p[x.id])||{}).name||"?").join(", "))}…`}</div><div class="acts2 two" style="grid-template-columns:1fr"><button class="btn danger" data-a="banGroup" data-i="${i}">Аннулировать ${g.us.length-1} (оставить 1)</button></div></div>`).join(""):`<p class="sub" style="margin:0">Подозрительных пачек голосов не найдено.</p>`}
-      <p class="sub" style="margin:10px 0 0;font-size:14px">Аннулировано: <b style="color:#fff">${banN}</b>${onlyFull()?" · считаются только прошедшие все 10":""}</p>
+      <p class="sub" style="margin:10px 0 0;font-size:14px">Аннулировано: <b style="color:#fff">${banN}</b>${onlyFull()?" · считаются только прошедшие все "+NOMS.length:""}</p>
     </div>
     <div class="sgrid">
       <div class="sg hl"><b>${voters.length}</b><span>проголосовали</span><small>${waitOnly?`ещё ${waitOnly} ждут одобрения своих заявок`:`+${lastHour} за последний час`}</small></div>
       <div class="sg hl2"><b>${picksAll.length}</b><span>засчитано голосов</span><small>${waiting?`ещё ${waiting} ждут одобрения номинанта`:"за одобренных номинантов"}</small></div>
-      <div class="sg"><b>${full}</b><span>прошли все 10</span><small>${pct}% от проголосовавших</small></div>
-      <div class="sg"><b>${avg}</b><span>номинаций в среднем</span><small>из 10</small></div>
+      <div class="sg"><b>${full}</b><span>прошли все ${NOMS.length}</span><small>${pct}% от проголосовавших</small></div>
+      <div class="sg"><b>${avg}</b><span>номинаций в среднем</span><small>из ${NOMS.length}</small></div>
       <div class="sg"><b>${ok.length}</b><span>номинантов</span><small>одобрено</small></div>
       <div class="sg"><b>${pend.length}</b><span>заявок ждут</span><small>${rej.length} отклонено</small></div>
     </div>
@@ -1114,11 +1116,11 @@ function renderAdmin(){
     <div class="sbox"><h5>Номинантов по номинациям</h5>${nomCat.map(r=>`<div class="srow"><span class="t">${r.x.t}</span><span class="b"><i style="transform:scaleX(${r.v/mx2})"></i></span><b>${r.v}</b></div>`).join("")}</div>
     <div class="dbtns"><button class="btn g" data-a="copystat">Скопировать статистику</button><button class="btn g" data-a="gores">Итоги →</button></div>
     <details class="sbox" style="margin-top:12px"><summary style="font:800 15px Unbounded,sans-serif">Все голоса (${voters.length}) — ручная проверка</summary>
-      ${voters.sort((a,b)=>((st.voteAt||{})[b]||0)-((st.voteAt||{})[a]||0)).map(u=>{const p=AV[u],n=NOMS.filter(x=>p[x.id]).length,isB=(st.set.banned||[]).includes(u);return `<div class="arow"><div><b>Голос #${esc(u.slice(0,6))}</b><small>${n}/10 номинаций · ${ago((st.voteAt||{})[u]||0)}${isB?" · аннулирован":""}</small></div><button class="btn ${isB?"g":"del"}" data-a="${isB?"unban":"ban"}" data-id="${esc(u)}">${isB?"Вернуть":"Аннулировать"}</button></div>`}).join("")}
+      ${voters.sort((a,b)=>((st.voteAt||{})[b]||0)-((st.voteAt||{})[a]||0)).map(u=>{const p=AV[u],n=NOMS.filter(x=>p[x.id]).length,isB=(st.set.banned||[]).includes(u);return `<div class="arow"><div><b>Голос #${esc(u.slice(0,6))}</b><small>${n}/${NOMS.length} номинаций · ${ago((st.voteAt||{})[u]||0)}${isB?" · аннулирован":""}</small></div><button class="btn ${isB?"g":"del"}" data-a="${isB?"unban":"ban"}" data-id="${esc(u)}">${isB?"Вернуть":"Аннулировать"}</button></div>`}).join("")}
     </details>`;
   }else if(aTab==="res"){
     const s=st.set;
-    h=`<div class="ah"><h4>Итоги</h4></div><p class="sub">Видно только организаторам. Засчитано голосов: <b style="color:#fff">${Object.keys(VC()).length}</b>${onlyFull()?" — только прошедшие все 10 номинаций":""}</p>
+    h=`<div class="ah"><h4>Итоги</h4></div><p class="sub">Видно только организаторам. Засчитано голосов: <b style="color:#fff">${Object.keys(VC()).length}</b>${onlyFull()?" — только прошедшие все "+NOMS.length+" номинаций":""}</p>
     <div class="dbtns" style="margin-bottom:16px"><button class="btn ${s.reveal?"g":"ok"}" data-a="${s.reveal?"hide":"reveal"}">${s.reveal?"Скрыть победителей":"🏆 Объявить"}</button><button class="btn g" data-a="copyres">Скопировать</button></div>`
     +NOMS.map(x=>{const l=ok.filter(n=>n.cat===x.id).map(n=>({n,v:tl[n.id]||0})).sort((a,b)=>b.v-a.v),mx=Math.max(1,...l.map(r=>r.v)),top=l.slice(0,3),rest=l.slice(3),med=["🥇","🥈","🥉"];
       return `<div class="res"><h5><span class="ic" style="background:${x.c}">${icon(x.i)}</span>${x.t}</h5>${l.length?`<div class="pod">${top.map((r,i)=>`<div><i>${med[i]}</i><b>${esc(r.n.name)}</b><span>${r.v}</span></div>`).join("")}</div>`+rest.map(r=>`<div class="rr"><div class="bar"><i style="transform:scaleX(${r.v/mx})"></i><span>${esc(r.n.name)}</span></div><b>${r.v}</b></div>`).join(""):`<p class="sub" style="margin:0">Нет номинантов</p>`}</div>`}).join("");
@@ -1126,7 +1128,7 @@ function renderAdmin(){
     const s=st.set;
     h=`<div class="ah"><h4>Настройки</h4></div>
     <label class="tg2"><span><b>Выдвижение</b><small>${s.nominate?"Открыто — можно предлагать номинантов":"Закрыто"}</small></span><span class="sw"><input type="checkbox" data-s="nominate" ${s.nominate?"checked":""}><i></i></span></label>
-    <label class="tg2"><span><b>Считать только полные голоса</b><small>${s.onlyFull===true?"Засчитываются только те, кто прошёл все 10 номинаций":"Выключено — каждый голос считается в своей номинации"}</small></span><span class="sw"><input type="checkbox" data-s="onlyFull" ${s.onlyFull===true?"checked":""}><i></i></span></label>
+    <label class="tg2"><span><b>Считать только полные голоса</b><small>${s.onlyFull===true?"Засчитываются только те, кто прошёл все "+NOMS.length+" номинаций":"Выключено — каждый голос считается в своей номинации"}</small></span><span class="sw"><input type="checkbox" data-s="onlyFull" ${s.onlyFull===true?"checked":""}><i></i></span></label>
     <label class="tg2"><span><b>Голосование</b><small>${s.voting?"Открыто · закрывается только этим переключателем":"Закрыто"}</small></span><span class="sw"><input type="checkbox" data-s="voting" ${s.voting?"checked":""}><i></i></span></label>
     <div class="tg2" data-a="copyadm"><span><b>Ссылка на админку</b><small>Нажми, чтобы скопировать</small></span><span style="font-size:22px">📋</span></div>
     <div class="tg2" data-a="copysite"><span><b>Ссылка на сайт</b><small>Для чатов групп</small></span><span style="font-size:22px">🔗</span></div>
@@ -1178,7 +1180,7 @@ $("aView").addEventListener("click",async e=>{
       st.myPend={};ls.set("myPend","{}");
       toast("Готово — всё чисто, счётчики на нуле ✓");sfx.win()}
     else if(a==="gores"){aTab="res";document.querySelectorAll("#aBar button").forEach(x=>x.classList.toggle("on",x.dataset.tab==="res"));$("aBody").scrollTop=0;renderAdmin()}
-    else if(a==="copystat"){const AV=VC(),v=Object.keys(AV),full=v.filter(u=>NOMS.every(x=>AV[u][x.id])).length;const t=`Статистика AGRO AWARDS\nПроголосовали: ${v.length}\nПрошли все 10: ${full}\nНоминантов: ${st.all.filter(n=>n.status==="approved").length}\nЗаявок ждут: ${st.all.filter(n=>n.status==="pending").length}\n\n`+NOMS.map(x=>`${x.t}: ${v.filter(u=>AV[u][x.id]).length} голосов`).join("\n");try{await navigator.clipboard.writeText(t);toast("Статистика скопирована")}catch(_){toast("Не получилось скопировать")}}
+    else if(a==="copystat"){const AV=VC(),v=Object.keys(AV),full=v.filter(u=>NOMS.every(x=>AV[u][x.id])).length;const t=`Статистика AGRO AWARDS\nПроголосовали: ${v.length}\nПрошли все ${NOMS.length}: ${full}\nНоминантов: ${st.all.filter(n=>n.status==="approved").length}\nЗаявок ждут: ${st.all.filter(n=>n.status==="pending").length}\n\n`+NOMS.map(x=>`${x.t}: ${v.filter(u=>AV[u][x.id]).length} голосов`).join("\n");try{await navigator.clipboard.writeText(t);toast("Статистика скопирована")}catch(_){toast("Не получилось скопировать")}}
     else if(a==="addadm"){const m=$("admMail").value.trim().toLowerCase();if(!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/.test(m)){toast("Впиши правильный email");return}await db.doc("admins/"+m).set({by:st.user.email,at:Date.now()});toast("Добавлен ✓ Пусть войдёт через Google с этой почтой");sfx.pick()}
     else if(a==="deladm"){const r=await ask({title:"Убрать организатора?",text:id,ok:"Убрать",danger:true});if(!r)return;await db.doc("admins/"+id).delete();toast("Убран")}
   }catch(err){console.error(err);toast("Ошибка: "+(err.code||"не получилось"));sfx.err()}
