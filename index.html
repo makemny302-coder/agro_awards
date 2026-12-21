@@ -102,6 +102,24 @@ nav .btn{min-height:42px;padding:0 18px;font-size:14px}
 <div class="tick" aria-hidden="true"><div id="tick"></div></div>
 
 <style>
+.live{padding:64px 0 8px}
+.live .wrap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.lv{position:relative;overflow:hidden;border-radius:26px;padding:24px 22px;background:linear-gradient(160deg,#0c1a44,#05080f);border:1px solid var(--line);text-align:center}
+.lv b{display:block;font:900 clamp(40px,8vw,72px)/1 Unbounded,sans-serif;background:linear-gradient(180deg,#fff,#8fd6ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lv span{display:block;margin-top:8px;color:var(--mute);font-weight:600}
+.lv.hot{background:linear-gradient(160deg,#5a0820,#05080f)}
+.lv.hot b{background:linear-gradient(180deg,#fff,#ff9db7);-webkit-background-clip:text;background-clip:text}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#3dff8b;box-shadow:0 0 10px #3dff8b;margin-right:7px;animation:blink 1.6s infinite}
+@keyframes blink{50%{opacity:.25}}
+@media(max-width:600px){.live .wrap{grid-template-columns:1fr 1fr}.lv:first-child{grid-column:span 2}}
+</style>
+<section class="live"><div class="wrap">
+  <div class="lv rv"><b>10</b><span>номинаций</span></div>
+  <div class="lv rv"><b id="sNom">0</b><span>номинантов</span></div>
+  <div class="lv hot rv"><b id="sVot">0</b><span><i class="dot"></i>уже проголосовали</span></div>
+</div></section>
+
+<style>
 .how{padding:72px 0 40px}
 .how h2{text-align:center}
 .how>div>p{text-align:center;color:var(--mute);margin:12px auto 34px;max-width:520px}
@@ -133,7 +151,7 @@ nav .btn{min-height:42px;padding:0 18px;font-size:14px}
 .card:hover{transform:translateY(-4px);border-color:var(--c)}.card:hover::after{opacity:.75}
 .card h3{font-size:21px;font-weight:700;margin-top:12px}
 .card p{color:var(--mute);margin:0;font-size:15px}
-.card .go{margin-top:12px;font-weight:800;font-size:15px;color:var(--c)}
+.card .go{margin-top:12px;font-weight:800;font-size:15px;color:#9fc0ff;color:color-mix(in srgb,var(--c) 45%,#fff)}
 .ic{width:48px;height:48px;border-radius:15px;display:grid;place-items:center;background:var(--c)}
 .ic svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .royal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:14px}
@@ -144,11 +162,45 @@ nav .btn{min-height:42px;padding:0 18px;font-size:14px}
 .royal .card p{color:#e6ecff}
 .royal .crown{position:absolute;top:22px;right:24px;width:80px;opacity:.9}
 @media(max-width:640px){.royal{grid-template-columns:1fr}}
+.card::before{content:"";position:absolute;top:0;left:-80%;width:50%;height:100%;background:linear-gradient(100deg,transparent,#ffffff22,transparent);transform:skewX(-20deg);animation:shine 6s ease-in-out infinite;pointer-events:none;z-index:1}
+.card:nth-child(2n)::before{animation-delay:-3s}
+@keyframes shine{0%,70%{left:-80%}100%{left:140%}}
+.done{position:absolute;top:16px;right:16px;z-index:2;display:none;align-items:center;gap:6px;background:#fff;color:#04060d;font:800 13px Manrope,sans-serif;padding:6px 12px;border-radius:99px;box-shadow:0 6px 20px #0008}
+.card.voted .done{display:flex}
+.card.voted{border-color:#8fd6ff88}
+.royal .card.voted .crown{opacity:.25}
+.pg{position:sticky;bottom:14px;z-index:15;margin:0 auto 22px;max-width:620px;background:#0a1230ee;backdrop-filter:blur(12px);border:1px solid #2a3a6a;border-radius:20px;padding:14px 18px;box-shadow:0 14px 40px #000a}
+.pgt{display:flex;justify-content:space-between;gap:10px;font-weight:800;font-size:15px;margin-bottom:10px}
+.pgt b{font-family:Unbounded,sans-serif;color:var(--sky)}
+.pgb{height:10px;border-radius:99px;background:#ffffff14;overflow:hidden}
+.pgb i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--bur2),var(--saph),var(--sky));transition:width .6s}
+.pg.full{border-color:#3dff8b88}
+.rv{opacity:0;transform:translateY(26px);transition:opacity .7s,transform .7s}
+.rv.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none}}
 </style>
 <section class="noms" id="noms"><div class="wrap">
   <div class="head"><h2 class="chrome">Номинации</h2><p>Нажми на номинацию — увидишь номинантов и кнопки.</p></div>
+  <div class="pg" id="pg"><div class="pgt"><span id="pTxt">Ты проголосовал в 0 из 10</span><b id="pPct">0%</b></div><div class="pgb"><i id="pBar"></i></div></div>
   <div class="royal" id="royal"></div>
   <div class="grid" id="grid"></div>
+</div></section>
+
+<style>
+.share{padding:80px 0;text-align:center;background:radial-gradient(ellipse 60% 80% at 50% 100%,#5a082055,transparent),var(--bg)}
+.share p{color:var(--mute);max-width:480px;margin:14px auto 28px}
+.shb{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.btn.wa{background:#1faf54}.btn.tg{background:#2a9fe0}.btn.cp{background:#fff;color:#04060d}
+@media(max-width:600px){.shb .btn{width:100%}}
+</style>
+<section class="share"><div class="wrap">
+  <h2 class="chrome">Позови свою группу</h2>
+  <p>Чем больше голосов — тем честнее победители. Кинь ссылку в чат группы.</p>
+  <div class="shb">
+    <a class="btn wa" id="shWa" target="_blank" rel="noopener">Отправить в WhatsApp</a>
+    <a class="btn tg" id="shTg" target="_blank" rel="noopener">Отправить в Telegram</a>
+    <button class="btn cp" id="shCp">Скопировать ссылку</button>
+  </div>
 </div></section>
 
 <style>
@@ -213,12 +265,14 @@ footer p{margin:4px 0}
     <p id="mD"></p>
     <div class="lbl" id="mLb">Нажми на имя, чтобы проголосовать</div>
     <div id="mL"></div>
+    <div id="mNextWrap"></div>
     <form class="form" id="mF">
       <div class="lbl" style="margin:0">Выдвинуть своего номинанта</div>
       <input id="fName" maxlength="60" placeholder="Имя и фамилия" autocomplete="off">
       <input id="fGroup" maxlength="20" placeholder="Группа, например МСХ 3.1" autocomplete="off">
       <button class="btn n" type="submit">Добавить</button>
     </form>
+    <button class="btn v" id="mNext" style="display:none;margin-bottom:14px">Следующая номинация →</button>
     <p class="note" id="mN"></p>
   </div>
 </div>
@@ -239,6 +293,7 @@ footer p{margin:4px 0}
 </div>
 
 <div id="toast" role="status"></div>
+<canvas id="cf" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:70"></canvas>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -248,12 +303,14 @@ footer p{margin:4px 0}
 // ===== НАСТРОЙКИ =====
 // Вставь сюда настройки из Firebase (Project settings → Your apps → Web app):
 const FIREBASE_CONFIG = {
-  apiKey: "",
-  authDomain: "",
-  projectId: "",
-  appId: ""
+  apiKey: "AIzaSyBmZI4MBX7oOn5LVaYfCQWVpJVWwDBPSqs",
+  authDomain: "agroawadrs.firebaseapp.com",
+  projectId: "agroawadrs",
+  storageBucket: "agroawadrs.firebasestorage.app",
+  messagingSenderId: "368905796111",
+  appId: "1:368905796111:web:6bc656426ddd90c4dfc17a"
 };
-const SHOW_RESULTS = true;   // показывать число голосов (для теста). Перед голосованием поставь false
+const SHOW_RESULTS = false;  // число голосов у номинантов скрыто
 // Запасные ссылки на Google Формы — для тех, у кого сайт не может сохранять:
 const NOMINATE_URL = "";
 const VOTE_URL = "";
@@ -295,7 +352,7 @@ let nominees=[];      // {id,cat,name,group}
 let votes={};         // uid -> {cat: nomineeId}
 let cur=null, lastFocus=null;
 
-const card=(x,i)=>`<button class="card${x.royal?" "+x.royal:""}" data-i="${i}" style="--c:${x.royal?"#8fd6ff":x.c}">
+const card=(x,i)=>`<button class="card rv${x.royal?" "+x.royal:""}" data-i="${i}" data-id="${x.id}" style="--c:${x.royal?"#8fd6ff":x.c}"><span class="done">✓ Голос отдан</span>
   ${x.royal?`<svg class="crown" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5" stroke-linejoin="round">${I.crown}</svg>`:`<div class="ic">${icon(x.i)}</div>`}
   <h3>${x.t}</h3><p>${x.d}</p><div class="go" data-go-for="${x.id}">Открыть →</div></button>`;
 $("royal").innerHTML=NOMS.map((x,i)=>x.royal?card(x,i):"").join("");
@@ -306,7 +363,17 @@ $("nCat").innerHTML=`<option value="">Выбери номинацию</option>`+
 const toast=msg=>{const t=$("toast");t.textContent=msg;t.classList.add("on");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("on"),3200)};
 const counts=()=>{const c={};for(const v of Object.values(votes))for(const k in v)c[v[k]]=(c[v[k]]||0)+1;return c};
 
+const renderStats=()=>{
+  $("sNom").textContent=nominees.length;
+  $("sVot").textContent=Object.keys(votes).length;
+  const mine=uid&&votes[uid]?votes[uid]:{}, ids=new Set(nominees.map(n=>n.id));
+  const n=NOMS.filter(x=>mine[x.id]&&ids.has(mine[x.id])).length, p=Math.round(n/NOMS.length*100);
+  $("pTxt").textContent=n===NOMS.length?"Ты проголосовал во всех номинациях 🔥":`Ты проголосовал в ${n} из ${NOMS.length}`;
+  $("pPct").textContent=p+"%"; $("pBar").style.width=p+"%"; $("pg").classList.toggle("full",n===NOMS.length);
+  document.querySelectorAll(".card[data-id]").forEach(c=>c.classList.toggle("voted",!!(mine[c.dataset.id]&&ids.has(mine[c.dataset.id]))));
+};
 const renderCards=()=>{
+  renderStats();
   document.querySelectorAll("[data-go-for]").forEach(el=>{
     const n=nominees.filter(x=>x.cat===el.dataset.goFor).length;
     el.textContent=n?`${n} ${word(n)} · голосовать →`:"Выдвинуть первым →";
@@ -332,8 +399,8 @@ const renderModal=()=>{
 const open=i=>{
   cur=i; const x=NOMS[i];
   $("mI").innerHTML=icon(x.i); $("mI").style.background=x.c;
-  $("mT").textContent=x.t; $("mD").textContent=x.d; $("mN").textContent="";
-  renderModal(); lastFocus=document.activeElement; $("modal").classList.add("open"); $("modal").querySelector(".x").focus();
+  $("mT").textContent=x.t; $("mD").textContent=x.d; $("mN").textContent=""; $("mNext").style.display="none";
+  renderModal(); if(uid&&votes[uid]&&votes[uid][x.id]) showNext(); lastFocus=document.activeElement; $("modal").classList.add("open"); $("modal").querySelector(".x").focus();
 };
 const closeAll=()=>{document.querySelectorAll(".modal.open").forEach(m=>m.classList.remove("open"));cur=null;lastFocus&&lastFocus.focus()};
 
@@ -368,7 +435,7 @@ const vote=async nid=>{
   const picks={...(votes[uid]||{})};
   if(picks[x.id]===nid){voting=false;return}
   picks[x.id]=nid;
-  try{ await db.doc("votes/"+uid).set({picks,at:Date.now()}); toast("Голос принят! Можно поменять до конца голосования"); }
+  try{ await db.doc("votes/"+uid).set({picks,at:Date.now()}); toast("Голос принят! 🔥"); boom(); showNext(); }
   catch(e){ $("mN").textContent=e&&e.code==="permission-denied"?noStore():"Не получилось, попробуй ещё раз"; }
   voting=false;
 };
@@ -393,6 +460,44 @@ $("nF").addEventListener("submit",async e=>{
   if(ok){$("nName").value="";$("nGroup").value="";const i=NOMS.findIndex(x=>x.id===$("nCat").value);$("nmodal").classList.remove("open");open(i)}
 });
 
+const showNext=()=>{
+  const mine=(uid&&votes[uid])||{};
+  let j=-1; for(let k=1;k<=NOMS.length;k++){const t=(cur+k)%NOMS.length; if(!mine[NOMS[t].id]){j=t;break}}
+  const b=$("mNext");
+  if(j<0||j===cur){b.style.display="none";return}
+  b.textContent="Дальше: "+NOMS[j].t+" →"; b.dataset.j=j; b.style.display="flex";
+  $("mNextWrap").appendChild(b);
+};
+$("mNext").addEventListener("click",e=>{e.stopPropagation();const j=+$("mNext").dataset.j;$("mNext").style.display="none";open(j)});
+
+// конфетти
+const cv=$("cf"),cx=cv.getContext("2d");let parts=[],raf=0;
+const fit=()=>{cv.width=innerWidth*devicePixelRatio;cv.height=innerHeight*devicePixelRatio};fit();addEventListener("resize",fit);
+const boom=()=>{
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const cols=["#ffffff","#1f4fd8","#a3163c","#8fd6ff","#4c86ff","#ff9db7"],d=devicePixelRatio;
+  for(let i=0;i<140;i++) parts.push({x:cv.width/2,y:cv.height*.55,vx:(Math.random()-.5)*18*d,vy:(-Math.random()*16-6)*d,s:(4+Math.random()*6)*d,r:Math.random()*6,vr:(Math.random()-.5)*.4,c:cols[i%cols.length],l:0});
+  if(!raf) loop();
+};
+const loop=()=>{
+  cx.clearRect(0,0,cv.width,cv.height);
+  parts=parts.filter(p=>p.l<160&&p.y<cv.height+40);
+  for(const p of parts){p.l++;p.vy+=.45*devicePixelRatio;p.vx*=.985;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillStyle=p.c;cx.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);cx.restore()}
+  raf=parts.length?requestAnimationFrame(loop):0;
+};
+
+// поделиться
+const url=location.href.split("#")[0], msg="Голосуй за лучших в AGRO AWARDS — премии нашего колледжа! ";
+$("shWa").href="https://wa.me/?text="+encodeURIComponent(msg+url);
+$("shTg").href="https://t.me/share/url?url="+encodeURIComponent(url)+"&text="+encodeURIComponent(msg);
+$("shCp").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(url);toast("Ссылка скопирована!")}catch(_){toast(url)}});
+
+// плавное появление
+const io=("IntersectionObserver" in window)?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{threshold:.12}):null;
+const reveal=()=>document.querySelectorAll(".rv:not(.in)").forEach(el=>io?io.observe(el):el.classList.add("in"));
+document.querySelectorAll(".step").forEach(el=>el.classList.add("rv"));
+reveal();
+
 renderCards();
 
 // подключение к Firebase
@@ -412,7 +517,7 @@ renderCards();
     },()=>done());
     db.collection("votes").onSnapshot(s=>{
       votes={}; for(const x of s.docs){const v=x.data()||{}; if(v.picks&&typeof v.picks==="object") votes[x.id]=v.picks}
-      renderModal();
+      renderModal();renderStats();
     },()=>{});
   }catch(e){console.error(e);done()}
 })();
