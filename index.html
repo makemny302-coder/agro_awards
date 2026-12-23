@@ -631,7 +631,7 @@ const FIREBASE_CONFIG = {
   messagingSenderId: "368905796111",
   appId: "1:368905796111:web:6bc656426ddd90c4dfc17a"
 };
-const VERSION = "2026-12-21-5"; // меняется при каждом обновлении сайта
+const VERSION = "2026-12-23-manual-1"; // меняется при каждом обновлении сайта
 const OWNER_EMAIL = "makemny302@gmail.com"; // главный организатор — может добавлять админов
 const DEADLINE = "2026-12-23T16:00:00+05:00";  // конец голосования (время Казахстана)
 const DEADLINE_TXT = "среды, 23 декабря, 16:00";
@@ -789,7 +789,7 @@ function loop(){
 }
 
 // ===================== СОСТОЯНИЕ =====================
-const st={uid:null,user:null,admin:false,owner:false,noms:[],picks:{},voters:0,set:{nominate:true,voting:true,reveal:false,winners:{}},ready:false,all:[],allVotes:{},admins:[]};
+const st={uid:null,user:null,admin:false,owner:false,noms:[],picks:{},voters:0,set:{nominate:true,voting:true,reveal:false,winners:{}},ready:false,all:[],allVotes:{},admins:[],manualVotes:{},manualReady:false,manualError:false};
 let db=null,unsubUser=[],unsubAdmin=[];
 
 // ===================== ОТРИСОВКА СТРАНИЦЫ =====================
@@ -1036,6 +1036,20 @@ function V(onlyApproved){const ids=new Map(st.all.filter(n=>onlyApproved?n.statu
 const onlyFull=()=>st.set.onlyFull===true;
 function VC(){const all=V(true),ban=new Set(st.set.banned||[]),o={};for(const[u,p]of Object.entries(all)){if(ban.has(u))continue;if(onlyFull()&&!NOMS.every(x=>p[x.id]))continue;o[u]=p}return o}
 function tally(){const c={};for(const v of Object.values(VC()))for(const k in v)c[v[k]]=(c[v[k]]||0)+1;return c}
+// Отдельные тестовые голоса: не создают фиктивных бюллетеней и не меняют аудит.
+function manualCount(id){const v=st.manualVotes[id];return Number.isSafeInteger(v)&&v>=0&&v<=1000000?v:0}
+function testTally(){const c=tally();for(const n of st.all)if(n.status==="approved")c[n.id]=(c[n.id]||0)+manualCount(n.id);return c}
+function manualCard(n,real){
+  const m=manualCount(n.id);
+  const state=st.manualError?'<small>Нет доступа к тестовым голосам. Проверь правила Firestore.</small>':!st.manualReady?'<small>Загрузка тестовых голосов…</small>':`<div class="info">Реальные: ${real} · вручную: ${m} · тестовый итог: ${real+m}</div>`;
+  return state+(st.owner&&st.manualReady&&!st.manualError?`<div class="dbtns" style="margin-top:10px"><button class="btn v" data-a="manualadd" data-id="${esc(n.id)}">＋ Голоса</button><button class="btn g" data-a="manualremove" data-id="${esc(n.id)}" ${m===0?'disabled':''}>− Голоса</button></div>`:'');
+}
+function testResultsHTML(){
+  if(st.manualError)return '<div class="sbox"><h5>Тестовые итоги</h5><p class="sub">Нет доступа к ручным голосам. Проверь правила Firestore.</p></div>';
+  if(!st.manualReady||!st.allReady||!st.votesReady)return '<div class="sbox"><h5>Тестовые итоги</h5><p class="sub">Загрузка данных…</p></div>';
+  const real=tally(),total=testTally(),approved=st.all.filter(n=>n.status==="approved");
+  return `<div class="sbox"><h5>Тестовые итоги · реальные + ручные</h5><p class="sub">Ручных голосов: ${approved.reduce((a,n)=>a+manualCount(n.id),0)}. Это отдельный пробный рейтинг, не официальный результат.</p>${NOMS.map(x=>{const rows=approved.filter(n=>n.cat===x.id).sort((a,b)=>(total[b.id]||0)-(total[a.id]||0)||a.name.localeCompare(b.name));return rows.length?`<h5 style="margin-top:16px">${esc(x.t)}</h5>${rows.map(n=>`<div class="arow"><div><b>${esc(n.name)}</b><small>Реальные: ${real[n.id]||0} · вручную: ${manualCount(n.id)}</small></div><b>${total[n.id]||0}</b></div>`).join('')}`:''}).join('')}</div>`;
+}
 // поиск накруток: одинаковые полные бюллетени пачкой (3+ за 15 минут)
 function suspects(){const all=V(),ban=new Set(st.set.banned||[]),g={},at=st.voteAt||{};
   // 1) одинаковые полные бюллетени; 2) «короткие» голоса (1–2 номинации) за одного и того же человека
@@ -1220,9 +1234,10 @@ function renderAdmin(){
   }else if(aTab==="ok"){
     const q=okQ.toLowerCase(),list=ok.filter(n=>(okCat==="all"||n.cat===okCat)&&(!q||n.name.toLowerCase().includes(q)||(n.group||"").toLowerCase().includes(q))).sort((a,b)=>NI[a.cat]-NI[b.cat]||a.name.localeCompare(b.name));
     h=`<div class="ah"><h4>Номинанты</h4><button class="btn v" data-a="add" style="min-height:42px;padding:0 14px;font-size:14px">＋ Добавить</button></div>
+    <p class="sub">${st.owner?"Ручные голоса добавляются в отдельный тестовый рейтинг. Реальные бюллетени не изменяются.":"Ручные тестовые голоса может менять только главный организатор."}</p>
     <input class="srch" id="aSearch" placeholder="Поиск по имени или группе" value="${esc(okQ)}" autocomplete="off">
     <div class="chips"><button class="chip${okCat==="all"?" on":""}" data-cat="all">Все · ${ok.length}</button>${NOMS.map(x=>`<button class="chip${okCat===x.id?" on":""}" data-cat="${x.id}">${x.t} · ${ok.filter(n=>n.cat===x.id).length}</button>`).join("")}</div>`;
-    h+=list.length?list.map(n=>ncard(n,[AB.hide(n.id),AB.edit(n.id),AB.del(n.id)],`<div class="info">${tl[n.id]||0} ${plural(tl[n.id]||0,"голос","голоса","голосов")}</div>`)).join(""):`<div class="empty2"><p>${okQ?"Никого не нашли":"Пока никого"}</p></div>`;
+    h+=list.length?list.map(n=>ncard(n,[AB.hide(n.id),AB.edit(n.id),AB.del(n.id)],manualCard(n,tl[n.id]||0))).join(""):`<div class="empty2"><p>${okQ?"Никого не нашли":"Пока никого"}</p></div>`;
   }else if(aTab==="stat"){
     // всё считаем только по засчитанным голосам (за одобренных номинантов, без аннулированных)
     const CV=VC(),voters=Object.keys(CV),ban=new Set(st.set.banned||[]),pendIds=new Set(pend.map(n=>n.id));
@@ -1258,7 +1273,7 @@ function renderAdmin(){
     </details>`;
   }else if(aTab==="res"){
     const s=st.set;
-    h=`<div class="ah"><h4>Итоги</h4></div><p class="sub">Видно только организаторам. Засчитано голосов: <b style="color:#fff">${Object.keys(VC()).length}</b>${onlyFull()?" — только прошедшие все "+NOMS.length+" номинаций":""}</p>
+    h=`<div class="ah"><h4>Итоги</h4></div>${testResultsHTML()}<h4 style="margin:18px 0 8px">Реальные итоги</h4><p class="sub">Видно только организаторам. Засчитано голосов: <b style="color:#fff">${Object.keys(VC()).length}</b>${onlyFull()?" — только прошедшие все "+NOMS.length+" номинаций":""}</p>
     <div class="dbtns" style="margin-bottom:16px"><button class="btn ${s.reveal?"g":"ok"}" data-a="${s.reveal?"hide":"reveal"}">${s.reveal?"Скрыть победителей":"🏆 Объявить"}</button><button class="btn g" data-a="copyres">Скопировать</button></div>`
     +NOMS.map(x=>{const l=ok.filter(n=>n.cat===x.id).map(n=>({n,v:tl[n.id]||0})).sort((a,b)=>b.v-a.v),mx=Math.max(1,...l.map(r=>r.v)),top=l.slice(0,3),rest=l.slice(3),med=["🥇","🥈","🥉"];
       return `<div class="res"><h5><span class="ic" style="background:${x.c}">${icon(x.i)}</span>${x.t}</h5>${l.length?`<div class="pod">${top.map((r,i)=>`<div><i>${med[i]}</i><b>${esc(r.n.name)}</b><span>${r.v}</span></div>`).join("")}</div>`+rest.map(r=>`<div class="rr"><div class="bar"><i style="transform:scaleX(${r.v/mx})"></i><span>${esc(r.n.name)}</span></div><b>${r.v}</b></div>`).join(""):`<p class="sub" style="margin:0">Нет номинантов</p>`}</div>`}).join("");
@@ -1288,7 +1303,29 @@ $("aView").addEventListener("click",async e=>{
   const cc=e.target.closest(".chip[data-cat]");if(cc){okCat=cc.dataset.cat;renderAdmin();return}
   const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a,id=b.dataset.id,ref=id&&db.doc("nominees/"+id),n=id&&st.all.find(x=>x.id===id);
   try{
-    if(a==="ok"){await ref.update({status:"approved",mod:st.user.email,modAt:Date.now()});toast("✓ Одобрено");sfx.pick()}
+    if(a==="manualadd"||a==="manualremove"){
+      if(!st.owner||!st.user?.emailVerified||!st.manualReady||st.manualError||!n||n.status!=="approved"){toast("Действие недоступно");return}
+      const add=a==="manualadd",uid=st.uid;
+      const r=await ask({title:add?"Добавить тестовые голоса":"Убрать тестовые голоса",text:`${n.name} · ${NOMS[NI[n.cat]]?.t||""}. Сейчас вручную: ${manualCount(id)}. Реальные голоса не изменятся.`,f1:{ph:"Количество, например 10",hint:"Целое число от 1 до 1 000 000"},ok:add?"Добавить":"Убрать",danger:!add});
+      if(!r)return;
+      const raw=r.v1.trim(),amount=Number(raw);
+      if(!/^[0-9]+$/.test(raw)||!Number.isSafeInteger(amount)||amount<1||amount>1000000){toast("Введи целое число от 1 до 1 000 000");return}
+      if(!st.owner||st.uid!==uid||!st.user?.emailVerified){toast("Войди как главный организатор");return}
+      const mr=db.doc("manualVotes/"+id);
+      b.disabled=true;
+      try{
+        await db.runTransaction(async tx=>{
+          const nr=await tx.get(ref),ms=await tx.get(mr);
+          if(!nr.exists||nr.data().status!=="approved")throw new Error("Номинант больше недоступен");
+          const old=ms.exists?ms.data().count:0,next=old+(add?amount:-amount);
+          if(!Number.isSafeInteger(old)||old<0||!Number.isSafeInteger(next)||next<0||next>1000000)throw new Error("Недопустимое количество голосов");
+          tx.set(mr,{count:next,by:uid,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+        });
+        toast(add?`Добавлено тестовых голосов: ${amount}`:`Убрано тестовых голосов: ${amount}`);
+      }catch(err){console.error(err);toast(err.code?"Ошибка Firebase: "+err.code:err.message);}
+      finally{b.disabled=false}
+    }
+    else if(a==="ok"){await ref.update({status:"approved",mod:st.user.email,modAt:Date.now()});toast("✓ Одобрено");sfx.pick()}
     else if(a==="rej"){await ref.update({status:"rejected",mod:st.user.email,modAt:Date.now()});toast("Отклонено")}
     else if(a==="okall"){const p=st.all.filter(x=>x.status==="pending");const r=await ask({title:`Одобрить все ${p.length}?`,text:"Проверь, что в списке нет мусора.",ok:"Одобрить все"});if(!r)return;for(const x of p)await db.doc("nominees/"+x.id).update({status:"approved",mod:st.user.email,modAt:Date.now()});toast("✓ Одобрено: "+p.length);sfx.win()}
     else if(a==="del"){const r=await ask({title:"Удалить номинанта?",text:`«${n.name}» — ${NOMS[NI[n.cat]]?.t||""}. Удаление нельзя отменить, голоса за него пропадут.`,ok:"Удалить",danger:true});if(!r)return;await ref.delete();toast("Удалено 🗑")}
@@ -1313,6 +1350,7 @@ $("aView").addEventListener("click",async e=>{
       if(!r)return;if(r.v1.trim().toUpperCase()!=="ОЧИСТИТЬ"){toast("Не подтверждено — ничего не удалено");return}
       toast("Очищаю…");
       for(const id of Object.keys(st.allVotes))await db.doc("votes/"+id).delete();
+      if(st.owner&&st.manualReady)for(const id of Object.keys(st.manualVotes))await db.doc("manualVotes/"+id).delete();
       for(const n of st.all)await db.doc("nominees/"+n.id).delete();
       await db.doc("settings/main").set({pendingIds:[],pendingAt:Date.now(),votersOffset:st.voters,reveal:false,winners:{},banned:[]},{merge:true});
       st.myPend={};ls.set("myPend","{}");
@@ -1332,15 +1370,16 @@ st.myPend=(()=>{try{return JSON.parse(ls.get("myPend")||"{}")}catch(_){return{}}
 function stopAll(arr){arr.forEach(f=>{try{f()}catch(_){}});arr.length=0}
 function onUser(u){
   stopAll(unsubUser);stopAll(unsubAdmin);
-  st.user=u;st.uid=u?u.uid:null;st.admin=false;st.owner=false;st.picks={};st.all=[];st.allVotes={};st.admins=[];st.allReady=false;st.votesReady=false;
+  st.user=u;st.uid=u?u.uid:null;st.admin=false;st.owner=false;st.picks={};st.all=[];st.allVotes={};st.admins=[];st.allReady=false;st.votesReady=false;st.manualVotes={};st.manualReady=false;st.manualError=false;
   renderPage();renderAdmin();
   if(!u){firebase.auth().signInAnonymously().catch(e=>console.error(e));return}
   unsubUser.push(db.doc("votes/"+u.uid).onSnapshot(s=>{st.picks=(s.exists&&s.data().picks)||{};renderPage();if($("wiz").classList.contains("open")&&!saving&&$("wFin").classList.contains("hide"))renderWiz(false)},()=>{}));
   if(!u.isAnonymous&&u.email){
-    const em=u.email.toLowerCase();st.owner=em===OWNER_EMAIL;
+    const em=u.email.toLowerCase();st.owner=u.emailVerified===true&&em===OWNER_EMAIL;
     const go=()=>{st.admin=true;renderAdmin();
       unsubAdmin.push(db.collection("nominees").onSnapshot({includeMetadataChanges:true},s=>{st.all=s.docs.map(d=>({id:d.id,...d.data()}));if(!s.metadata.fromCache)st.allReady=true;renderAdmin();syncPublic()},e=>console.error(e)));
       unsubAdmin.push(db.collection("votes").onSnapshot({includeMetadataChanges:true},s=>{st.allVotes={};st.voteAt={};s.docs.forEach(d=>{const v=d.data();if(v.picks){st.allVotes[d.id]=v.picks;st.voteAt[d.id]=+v.at||0}});if(!s.metadata.fromCache)st.votesReady=true;renderAdmin();syncPublic()},e=>console.error(e)));
+      unsubAdmin.push(db.collection("manualVotes").onSnapshot({includeMetadataChanges:true},s=>{st.manualVotes=Object.fromEntries(s.docs.map(d=>[d.id,d.data().count]));if(!s.metadata.fromCache){st.manualReady=true;st.manualError=false}renderAdmin()},e=>{console.error(e);st.manualError=true;st.manualReady=false;renderAdmin()}));
       if(st.owner) unsubAdmin.push(db.collection("admins").onSnapshot(s=>{st.admins=s.docs.map(d=>d.id);renderAdmin()},()=>{}));};
     if(st.owner) go(); else db.doc("admins/"+em).get().then(d=>{if(d.exists)go();else renderAdmin()}).catch(()=>renderAdmin());
   }
