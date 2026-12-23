@@ -616,26 +616,26 @@ footer a.admlink{display:inline-block;margin-top:18px;color:#6f7fa6;font-size:14
 #toast.on{transform:translate(-50%,0)}
 
 /* Results redesign: scoped to the admin ranking. */
-.aw-results{display:grid;gap:14px;color:#f5f7ff}
-.aw-hero{padding:22px 18px;border:1px solid #b68b485e;border-radius:24px;background:radial-gradient(ellipse at 100% 0%,#bb89422b,transparent 58%),linear-gradient(145deg,#172444,#0b1225);box-shadow:0 12px 35px #0003}
-.aw-kicker{color:#e9c57d;font-size:11px;font-weight:800;letter-spacing:2px;text-transform:uppercase}
-.aw-hero h4{font:800 clamp(23px,6vw,32px) Unbounded,sans-serif;margin:9px 0 5px;line-height:1.2}
-.aw-hero p{margin:0;color:#a9b7cf;font-size:13px;line-height:1.5}
-.aw-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:19px}
-.aw-metrics div{min-width:0;border-radius:13px;border:1px solid #ffffff16;background:#ffffff08;padding:11px 7px;text-align:center}
-.aw-metrics b{display:block;font:800 clamp(14px,4vw,22px) Unbounded,sans-serif;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
-.aw-metrics small{font-size:11px;color:#a9b7cf;display:block;margin-top:6px}
-.aw-actions{display:flex;flex-wrap:wrap;gap:8px}.aw-actions .btn{flex:1;min-width:125px;min-height:46px;font-size:13px;padding:0 12px}
-.aw-cat{border:1px solid #2a3856;border-radius:22px;background:linear-gradient(150deg,#111d36,#0a1224);padding:17px 14px;overflow:hidden}
-.aw-cat-head{display:flex;align-items:center;gap:10px;margin-bottom:15px}.aw-cat-head .ic{width:40px;height:40px;flex:none;border-radius:12px}.aw-cat-head .ic svg{width:22px;height:22px}.aw-cat-head h5{font:800 15px Unbounded,sans-serif;line-height:1.35;margin:0 0 4px;overflow-wrap:anywhere}.aw-cat-head small{color:#9cacc8;font-size:12px}.aw-cat-no{margin-left:auto;color:#91a2c1;font-size:12px;font-weight:800}
-.aw-rank{display:grid;grid-template-columns:33px minmax(0,1fr) auto;align-items:center;gap:10px;border-radius:13px;padding:11px 8px;margin-top:5px;background:#ffffff04;border:1px solid transparent}
-.aw-rank.first{border-color:#d9aa575e;background:linear-gradient(100deg,#d9aa571c,#ffffff05)}
-.aw-place{display:grid;place-items:center;width:32px;height:32px;border-radius:10px;background:#ffffff0b;font-weight:800;color:#a6b8d8;font-size:13px}.aw-rank.first .aw-place{background:#d9aa5726;color:#f8d78e}
-.aw-person{min-width:0}.aw-person b{font-size:15px;line-height:1.25;display:block;overflow-wrap:anywhere}.aw-person small{font-size:11px;color:#9cacc8;display:block;margin-top:3px;overflow-wrap:anywhere}
-.aw-track{margin-top:8px;height:5px;background:#ffffff12;border-radius:99px;overflow:hidden}.aw-track i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#476ecf,#66b9ef)}.aw-rank.first .aw-track i{background:linear-gradient(90deg,#a7782d,#f4d28b)}
-.aw-score{text-align:right;min-width:43px;font-variant-numeric:tabular-nums}.aw-score b{display:block;font-weight:900;font-size:19px;color:#f5f7ff}.aw-rank.first .aw-score b{color:#f7d68e}.aw-score small{display:block;color:#9cacc8;font-size:11px;margin-top:2px}
-.aw-empty{padding:14px 0;text-align:center;color:#a9b7cf;font-size:13px}.aw-note{color:#a9b7cf;font-size:12px;margin:0;line-height:1.5}
-@media(min-width:680px){.aw-cats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}.aw-cat{margin:0!important}}.aw-cats{display:grid;gap:12px}
+.aw-results{display:grid;gap:18px;color:#f7f8ff;min-width:0}
+.aw-hero{position:relative;overflow:hidden;padding:26px 20px;border:1px solid #bfa16c66;border-radius:26px;background:radial-gradient(ellipse at 100% 0%,#c99b4533,transparent 60%),linear-gradient(135deg,#202c4d,#10182c 70%);box-shadow:0 16px 36px #0004}
+.aw-kicker{color:#e8c17b;font-size:10px;font-weight:800;letter-spacing:2px;text-transform:uppercase}
+.aw-hero h4{font:800 clamp(22px,5vw,34px) Unbounded,sans-serif;margin:12px 0 7px;line-height:1.25;letter-spacing:-.7px}
+.aw-hero p{margin:0;color:#b2bfd6;font-size:13px;line-height:1.5}
+.aw-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:22px}
+.aw-metrics div{min-width:0;border-radius:16px;border:1px solid #ffffff17;background:#0b122888;padding:14px 6px;text-align:center}
+.aw-metrics b{display:block;font:800 clamp(15px,4vw,23px) Unbounded,sans-serif;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;color:#fff}
+.aw-metrics small{font-size:11px;color:#aebbd1;display:block;margin-top:7px}
+.aw-actions{display:flex;flex-wrap:wrap;gap:9px}.aw-actions .btn{flex:1;min-width:125px;min-height:46px;font-size:13px;padding:0 12px}
+.aw-cats{display:grid;gap:18px;align-items:start;grid-template-columns:minmax(0,1fr)}
+.aw-cat{min-width:0;border:1px solid #34425d;border-radius:24px;background:linear-gradient(150deg,#17243c,#0d1628);padding:16px;overflow:hidden;box-shadow:0 10px 24px #0002}
+.aw-cat-head{display:flex;align-items:center;gap:11px;margin:0 0 16px;padding-bottom:15px;border-bottom:1px solid #ffffff12}.aw-cat-head .ic{width:46px;height:46px;flex:none;border-radius:15px;box-shadow:0 4px 14px #0003}.aw-cat-head .ic svg{width:23px;height:23px}.aw-cat-head>div{min-width:0;flex:1}.aw-cat-head h5{font:800 15px Unbounded,sans-serif;line-height:1.4;margin:0 0 4px;overflow-wrap:anywhere}.aw-cat-head small{color:#a8b6ce;font-size:11px;line-height:1.4}.aw-cat-no{color:#93a4c2;font-size:11px;font-weight:800;align-self:flex-start;letter-spacing:1px}
+.aw-rank{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;border-radius:17px;padding:14px;margin-top:10px;background:#ffffff06;border:1px solid #ffffff13;min-width:0}
+.aw-rank.first{border-color:#d7af687a;background:radial-gradient(ellipse at 100% 0%,#b88c3830,transparent 80%),linear-gradient(135deg,#302b26,#172034);padding:17px 14px;box-shadow:0 6px 20px #0002}
+.aw-person{min-width:0}.aw-person b{font-size:15px;line-height:1.35;display:block;overflow-wrap:anywhere}.aw-person small{font-size:12px;color:#aebad0;display:block;margin-top:4px;overflow-wrap:anywhere}.aw-person .aw-place{display:inline-flex;align-items:center;gap:5px;color:#a5b4cb;font-size:10px;font-weight:800;letter-spacing:.7px;text-transform:uppercase;margin:0 0 7px}.aw-rank.first .aw-place{color:#f5ce86}.aw-rank.first .aw-person b{font-size:17px;color:#fff4dd}
+.aw-track{grid-column:1/-1;height:6px;background:#ffffff12;border-radius:99px;overflow:hidden}.aw-track i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#416fd2,#70bded)}.aw-rank.first .aw-track i{background:linear-gradient(90deg,#ac7831,#f9d99c)}
+.aw-score{text-align:right;min-width:0;max-width:110px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.aw-score b{display:block;font-weight:900;font-size:23px;line-height:1.1;color:#f5f7ff}.aw-rank.first .aw-score b{color:#f5d38b;font-size:27px}.aw-score small{display:block;color:#a9b7d0;font-size:11px;margin-top:4px}.aw-score .aw-percent{color:#cbd7eb;font-weight:700}
+.aw-empty{padding:18px 0;text-align:center;color:#a9b7cf;font-size:13px}.aw-note{color:#a9b7cf;font-size:12px;margin:0;line-height:1.5}
+@media(min-width:700px){.aw-cats{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:360px){.aw-cat{padding:11px}.aw-rank{padding:11px;gap:9px}.aw-rank.first{padding:13px 11px}.aw-hero{padding:20px 13px}.aw-score b{font-size:19px}.aw-rank.first .aw-score b{font-size:22px}}
 </style>
 <canvas id="cf" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:90"></canvas>
 
@@ -1079,8 +1079,8 @@ function rankedResultsHTML(ok){
     return `<section class="aw-cat"><header class="aw-cat-head"><span class="ic" style="background:${x.c}">${icon(x.i)}</span><div><h5>${esc(x.t)}</h5><small>${fmt(sum)} ${plural(sum,"голос","голоса","голосов")} · ${rows.length} ${plural(rows.length,"номинант","номинанта","номинантов")}</small></div><span class="aw-cat-no">${String(idx+1).padStart(2,"0")}</span></header>${rows.length?rows.map((r,i)=>{
       if(i===0||r.v!==rows[i-1].v)rank=i+1;
       const pct=sum?r.v/sum*100:0,place=sum?rank:null,cls=place===1?" first":"";
-      const medal=place===1?"🏆":"·";
-      return `<div class="aw-rank${cls}"><span class="aw-place" aria-label="${place===1?"Лидер номинации":"Номинант"}">${medal}</span><div class="aw-person"><b>${esc(r.n.name)}</b>${r.n.group?`<small>${esc(r.n.group)}</small>`:""}<div class="aw-track"><i style="width:${pct}%"></i></div></div><div class="aw-score"><b>${fmt(r.v)}</b><small>${pct.toLocaleString("ru-RU",{maximumFractionDigits:1})}%</small></div></div>`;
+      const label=place===1?"🏆 Лидер номинации":place?`${place} место`:"Номинант";
+      return `<article class="aw-rank${cls}"><div class="aw-person"><span class="aw-place">${label}</span><b>${esc(r.n.name)}</b>${r.n.group?`<small>${esc(r.n.group)}</small>`:""}</div><div class="aw-score"><b>${fmt(r.v)}</b><small>${plural(r.v,"голос","голоса","голосов")}</small><small class="aw-percent">${pct.toLocaleString("ru-RU",{maximumFractionDigits:1})}%</small></div><div class="aw-track" aria-hidden="true"><i style="width:${pct}%"></i></div></article>`;
     }).join(""):`<div class="aw-empty">Пока нет номинантов</div>`}</section>`;
   }).join("");
   const actions=`<button class="btn ${st.set.reveal?"g":"ok"}" data-a="${st.set.reveal?"hide":"reveal"}" ${ready?"":"disabled"}>${st.set.reveal?"Скрыть победителей":"🏆 Объявить по бюллетеням"}</button><button class="btn g" data-a="copyres" ${ready?"":"disabled"}>Скопировать</button>`;
