@@ -614,6 +614,28 @@ footer a.admlink{display:inline-block;margin-top:18px;color:#6f7fa6;font-size:14
 <style>
 #toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));z-index:80;transform:translate(-50%,160%);width:min(440px,calc(100% - 28px));background:#fff;color:#04060d;font-weight:800;text-align:center;padding:16px 20px;border-radius:18px;box-shadow:0 14px 40px #000a;transition:transform .3s;pointer-events:none}
 #toast.on{transform:translate(-50%,0)}
+
+/* Results redesign: scoped to the admin ranking. */
+.aw-results{display:grid;gap:14px;color:#f5f7ff}
+.aw-hero{padding:22px 18px;border:1px solid #b68b485e;border-radius:24px;background:radial-gradient(ellipse at 100% 0%,#bb89422b,transparent 58%),linear-gradient(145deg,#172444,#0b1225);box-shadow:0 12px 35px #0003}
+.aw-kicker{color:#e9c57d;font-size:11px;font-weight:800;letter-spacing:2px;text-transform:uppercase}
+.aw-hero h4{font:800 clamp(23px,6vw,32px) Unbounded,sans-serif;margin:9px 0 5px;line-height:1.2}
+.aw-hero p{margin:0;color:#a9b7cf;font-size:13px;line-height:1.5}
+.aw-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:19px}
+.aw-metrics div{min-width:0;border-radius:13px;border:1px solid #ffffff16;background:#ffffff08;padding:11px 7px;text-align:center}
+.aw-metrics b{display:block;font:800 clamp(14px,4vw,22px) Unbounded,sans-serif;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.aw-metrics small{font-size:11px;color:#a9b7cf;display:block;margin-top:6px}
+.aw-actions{display:flex;flex-wrap:wrap;gap:8px}.aw-actions .btn{flex:1;min-width:125px;min-height:46px;font-size:13px;padding:0 12px}
+.aw-cat{border:1px solid #2a3856;border-radius:22px;background:linear-gradient(150deg,#111d36,#0a1224);padding:17px 14px;overflow:hidden}
+.aw-cat-head{display:flex;align-items:center;gap:10px;margin-bottom:15px}.aw-cat-head .ic{width:40px;height:40px;flex:none;border-radius:12px}.aw-cat-head .ic svg{width:22px;height:22px}.aw-cat-head h5{font:800 15px Unbounded,sans-serif;line-height:1.35;margin:0 0 4px;overflow-wrap:anywhere}.aw-cat-head small{color:#9cacc8;font-size:12px}.aw-cat-no{margin-left:auto;color:#91a2c1;font-size:12px;font-weight:800}
+.aw-rank{display:grid;grid-template-columns:33px minmax(0,1fr) auto;align-items:center;gap:10px;border-radius:13px;padding:11px 8px;margin-top:5px;background:#ffffff04;border:1px solid transparent}
+.aw-rank.first{border-color:#d9aa575e;background:linear-gradient(100deg,#d9aa571c,#ffffff05)}
+.aw-place{display:grid;place-items:center;width:32px;height:32px;border-radius:10px;background:#ffffff0b;font-weight:800;color:#a6b8d8;font-size:13px}.aw-rank.first .aw-place{background:#d9aa5726;color:#f8d78e}
+.aw-person{min-width:0}.aw-person b{font-size:15px;line-height:1.25;display:block;overflow-wrap:anywhere}.aw-person small{font-size:11px;color:#9cacc8;display:block;margin-top:3px;overflow-wrap:anywhere}
+.aw-track{margin-top:8px;height:5px;background:#ffffff12;border-radius:99px;overflow:hidden}.aw-track i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#476ecf,#66b9ef)}.aw-rank.first .aw-track i{background:linear-gradient(90deg,#a7782d,#f4d28b)}
+.aw-score{text-align:right;min-width:43px;font-variant-numeric:tabular-nums}.aw-score b{display:block;font-weight:900;font-size:19px;color:#f5f7ff}.aw-rank.first .aw-score b{color:#f7d68e}.aw-score small{display:block;color:#9cacc8;font-size:11px;margin-top:2px}
+.aw-empty{padding:14px 0;text-align:center;color:#a9b7cf;font-size:13px}.aw-note{color:#a9b7cf;font-size:12px;margin:0;line-height:1.5}
+@media(min-width:680px){.aw-cats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}.aw-cat{margin:0!important}}.aw-cats{display:grid;gap:12px}
 </style>
 <canvas id="cf" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:90"></canvas>
 
@@ -1018,7 +1040,7 @@ function syncPublic(){
 }
 
 // ===================== АДМИН-ПАНЕЛЬ =====================
-let aTab="pend",pSub="new",okCat="all",okQ="",lastPend=-1;
+let aTab="pend",pSub="new",okCat="all",okQ="",lastPend=-1,previewResults=false;
 function openAdmin(){openOv($("adm"));renderAdmin()}
 function checkHash(){if(location.hash==="#admin"&&!$("adm").classList.contains("open"))openAdmin()}
 addEventListener("hashchange",checkHash);
@@ -1029,7 +1051,7 @@ $("aGoogle").addEventListener("click",async()=>{
   catch(e){console.error(e);$("aLoginN").textContent=e.code==="auth/popup-blocked"?"Браузер заблокировал окно входа — разреши всплывающие окна":e.code==="auth/operation-not-allowed"?"Вход через Google не включён в Firebase":e.code==="auth/unauthorized-domain"?"Этот адрес сайта не добавлен в Firebase":e.code==="auth/popup-closed-by-user"?"Окно входа закрыто":"Не получилось войти: "+(e.code||"ошибка")}
 });
 $("aOut").addEventListener("click",async e=>{e.preventDefault();await firebase.auth().signOut();toast("Ты вышел из админки")});
-$("aBar").addEventListener("click",e=>{const t=e.target.closest("[data-tab]");if(!t)return;aTab=t.dataset.tab;document.querySelectorAll("#aBar button").forEach(x=>x.classList.toggle("on",x===t));$("aBody").scrollTop=0;renderAdmin()});
+$("aBar").addEventListener("click",e=>{const t=e.target.closest("[data-tab]");if(!t)return;aTab=t.dataset.tab;previewResults=false;document.querySelectorAll("#aBar button").forEach(x=>x.classList.toggle("on",x===t));$("aBody").scrollTop=0;renderAdmin()});
 // голоса только за существующих (не удалённых и не отклонённых) номинантов
 function V(onlyApproved){const ids=new Map(st.all.filter(n=>onlyApproved?n.status==="approved":n.status!=="rejected").map(n=>[n.id,n.cat]));const o={};for(const[u,p]of Object.entries(st.allVotes)){const q={};for(const k in p)if(ids.get(p[k])===k)q[k]=p[k];if(Object.keys(q).length)o[u]=q}return o}
 // засчитанные голоса: без аннулированных и (если включено) только полные — все 10 номинаций
@@ -1040,15 +1062,28 @@ function tally(){const c={};for(const v of Object.values(VC()))for(const k in v)
 function manualCount(id){const v=st.manualVotes[id];return Number.isSafeInteger(v)&&v>=0&&v<=1000000?v:0}
 function testTally(){const c=tally();for(const n of st.all)if(n.status==="approved")c[n.id]=(c[n.id]||0)+manualCount(n.id);return c}
 function manualCard(n,real){
+  if(!st.owner)return `<div class="info">${real} ${plural(real,"голос","голоса","голосов")}</div>`;
   const m=manualCount(n.id);
   const state=st.manualError?'<small>Нет доступа к тестовым голосам. Проверь правила Firestore.</small>':!st.manualReady?'<small>Загрузка тестовых голосов…</small>':`<div class="info">Реальные: ${real} · вручную: ${m} · тестовый итог: ${real+m}</div>`;
   return state+(st.owner&&st.manualReady&&!st.manualError?`<div class="dbtns" style="margin-top:10px"><button class="btn v" data-a="manualadd" data-id="${esc(n.id)}">＋ Голоса</button><button class="btn g" data-a="manualremove" data-id="${esc(n.id)}" ${m===0?'disabled':''}>− Голоса</button></div>`:'');
 }
-function testResultsHTML(){
-  if(st.manualError)return '<div class="sbox"><h5>Тестовые итоги</h5><p class="sub">Нет доступа к ручным голосам. Проверь правила Firestore.</p></div>';
-  if(!st.manualReady||!st.allReady||!st.votesReady)return '<div class="sbox"><h5>Тестовые итоги</h5><p class="sub">Загрузка данных…</p></div>';
-  const real=tally(),total=testTally(),approved=st.all.filter(n=>n.status==="approved");
-  return `<div class="sbox"><h5>Тестовые итоги · реальные + ручные</h5><p class="sub">Ручных голосов: ${approved.reduce((a,n)=>a+manualCount(n.id),0)}. Это отдельный пробный рейтинг, не официальный результат.</p>${NOMS.map(x=>{const rows=approved.filter(n=>n.cat===x.id).sort((a,b)=>(total[b.id]||0)-(total[a.id]||0)||a.name.localeCompare(b.name));return rows.length?`<h5 style="margin-top:16px">${esc(x.t)}</h5>${rows.map(n=>`<div class="arow"><div><b>${esc(n.name)}</b><small>Реальные: ${real[n.id]||0} · вручную: ${manualCount(n.id)}</small></div><b>${total[n.id]||0}</b></div>`).join('')}`:''}).join('')}</div>`;
+function rankedResultsHTML(ok,preview){
+  const ready=st.allReady&&st.votesReady&&(!preview||st.manualReady&&!st.manualError);
+  const counts=preview?testTally():tally();
+  const total=ok.reduce((sum,n)=>sum+(counts[n.id]||0),0);
+  const fmt=n=>n.toLocaleString("ru-RU");
+  const categories=NOMS.map((x,idx)=>{
+    const rows=ok.filter(n=>n.cat===x.id).map(n=>({n,v:counts[n.id]||0})).sort((a,b)=>b.v-a.v||a.n.name.localeCompare(b.n.name,"ru"));
+    const sum=rows.reduce((a,r)=>a+r.v,0);let rank=0;
+    return `<section class="aw-cat"><header class="aw-cat-head"><span class="ic" style="background:${x.c}">${icon(x.i)}</span><div><h5>${esc(x.t)}</h5><small>${fmt(sum)} ${plural(sum,"голос","голоса","голосов")} · ${rows.length} ${plural(rows.length,"номинант","номинанта","номинантов")}</small></div><span class="aw-cat-no">${String(idx+1).padStart(2,"0")}</span></header>${rows.length?rows.map((r,i)=>{
+      if(i===0||r.v!==rows[i-1].v)rank=i+1;
+      const pct=sum?r.v/sum*100:0,place=sum?rank:null,cls=place===1?" first":"";
+      const medal=place===1?"🏆":"·";
+      return `<div class="aw-rank${cls}"><span class="aw-place" aria-label="${place===1?"Лидер номинации":"Номинант"}">${medal}</span><div class="aw-person"><b>${esc(r.n.name)}</b>${r.n.group?`<small>${esc(r.n.group)}</small>`:""}<div class="aw-track"><i style="width:${pct}%"></i></div></div><div class="aw-score"><b>${fmt(r.v)}</b><small>${pct.toLocaleString("ru-RU",{maximumFractionDigits:1})}%</small></div></div>`;
+    }).join(""):`<div class="aw-empty">Пока нет номинантов</div>`}</section>`;
+  }).join("");
+  const actions=preview?`<button class="btn g" data-a="backres">← К итогам</button>`:`<button class="btn ${st.set.reveal?"g":"ok"}" data-a="${st.set.reveal?"hide":"reveal"}" ${ready?"":"disabled"}>${st.set.reveal?"Скрыть победителей":"🏆 Объявить"}</button><button class="btn g" data-a="copyres" ${ready?"":"disabled"}>Скопировать</button>`;
+  return `<div class="aw-results"><div class="aw-hero"><div class="aw-kicker">AGRO AWARDS · 2026–2027</div><h4>${preview?"Тестовый рейтинг":"Итоги голосования"}</h4><p>${preview?"Предпросмотр с тестовыми голосами. Не влияет на объявление победителей.":st.set.reveal?"Победители объявлены":"Рейтинг по всем номинациям"}</p>${ready?`<div class="aw-metrics"><div><b>${fmt(NOMS.length)}</b><small>номинаций</small></div><div><b>${fmt(ok.length)}</b><small>номинантов</small></div><div><b>${fmt(total)}</b><small>голосов</small></div></div>`:""}</div><div class="aw-actions">${actions}</div>${ready?`<div class="aw-cats">${categories}</div>`:`<p class="aw-note">${preview&&st.manualError?"Не удалось загрузить тестовый рейтинг.":"Загрузка данных…"}</p>`}</div>`;
 }
 // поиск накруток: одинаковые полные бюллетени пачкой (3+ за 15 минут)
 function suspects(){const all=V(),ban=new Set(st.set.banned||[]),g={},at=st.voteAt||{};
@@ -1234,7 +1269,7 @@ function renderAdmin(){
   }else if(aTab==="ok"){
     const q=okQ.toLowerCase(),list=ok.filter(n=>(okCat==="all"||n.cat===okCat)&&(!q||n.name.toLowerCase().includes(q)||(n.group||"").toLowerCase().includes(q))).sort((a,b)=>NI[a.cat]-NI[b.cat]||a.name.localeCompare(b.name));
     h=`<div class="ah"><h4>Номинанты</h4><button class="btn v" data-a="add" style="min-height:42px;padding:0 14px;font-size:14px">＋ Добавить</button></div>
-    <p class="sub">${st.owner?"Ручные голоса добавляются в отдельный тестовый рейтинг. Реальные бюллетени не изменяются.":"Ручные тестовые голоса может менять только главный организатор."}</p>
+    ${st.owner?`<div class="aw-actions" style="margin-bottom:12px"><button class="btn g" data-a="previewres">Открыть тестовый рейтинг →</button></div>`:""}
     <input class="srch" id="aSearch" placeholder="Поиск по имени или группе" value="${esc(okQ)}" autocomplete="off">
     <div class="chips"><button class="chip${okCat==="all"?" on":""}" data-cat="all">Все · ${ok.length}</button>${NOMS.map(x=>`<button class="chip${okCat===x.id?" on":""}" data-cat="${x.id}">${x.t} · ${ok.filter(n=>n.cat===x.id).length}</button>`).join("")}</div>`;
     h+=list.length?list.map(n=>ncard(n,[AB.hide(n.id),AB.edit(n.id),AB.del(n.id)],manualCard(n,tl[n.id]||0))).join(""):`<div class="empty2"><p>${okQ?"Никого не нашли":"Пока никого"}</p></div>`;
@@ -1272,11 +1307,7 @@ function renderAdmin(){
       ${voters.sort((a,b)=>((st.voteAt||{})[b]||0)-((st.voteAt||{})[a]||0)).map(u=>{const p=AV[u],n=NOMS.filter(x=>p[x.id]).length,isB=(st.set.banned||[]).includes(u);return `<div class="arow"><div><b>Голос #${esc(u.slice(0,6))}</b><small>${n}/${NOMS.length} номинаций · ${ago((st.voteAt||{})[u]||0)}${isB?" · аннулирован":""}</small></div><button class="btn ${isB?"g":"del"}" data-a="${isB?"unban":"ban"}" data-id="${esc(u)}">${isB?"Вернуть":"Аннулировать"}</button></div>`}).join("")}
     </details>`;
   }else if(aTab==="res"){
-    const s=st.set;
-    h=`<div class="ah"><h4>Итоги</h4></div>${testResultsHTML()}<h4 style="margin:18px 0 8px">Реальные итоги</h4><p class="sub">Видно только организаторам. Засчитано голосов: <b style="color:#fff">${Object.keys(VC()).length}</b>${onlyFull()?" — только прошедшие все "+NOMS.length+" номинаций":""}</p>
-    <div class="dbtns" style="margin-bottom:16px"><button class="btn ${s.reveal?"g":"ok"}" data-a="${s.reveal?"hide":"reveal"}">${s.reveal?"Скрыть победителей":"🏆 Объявить"}</button><button class="btn g" data-a="copyres">Скопировать</button></div>`
-    +NOMS.map(x=>{const l=ok.filter(n=>n.cat===x.id).map(n=>({n,v:tl[n.id]||0})).sort((a,b)=>b.v-a.v),mx=Math.max(1,...l.map(r=>r.v)),top=l.slice(0,3),rest=l.slice(3),med=["🥇","🥈","🥉"];
-      return `<div class="res"><h5><span class="ic" style="background:${x.c}">${icon(x.i)}</span>${x.t}</h5>${l.length?`<div class="pod">${top.map((r,i)=>`<div><i>${med[i]}</i><b>${esc(r.n.name)}</b><span>${r.v}</span></div>`).join("")}</div>`+rest.map(r=>`<div class="rr"><div class="bar"><i style="transform:scaleX(${r.v/mx})"></i><span>${esc(r.n.name)}</span></div><b>${r.v}</b></div>`).join(""):`<p class="sub" style="margin:0">Нет номинантов</p>`}</div>`}).join("");
+    h=rankedResultsHTML(ok,previewResults&&st.owner);
   }else if(aTab==="set"){
     const s=st.set;
     h=`<div class="ah"><h4>Настройки</h4></div>
@@ -1336,10 +1367,10 @@ $("aView").addEventListener("click",async e=>{
       if(okCat==="all"){toast("Сначала выбери номинацию в фильтре");return}
       const x=NOMS[NI[okCat]],c=checkName(r.v1,x.couple);if(c.e){toast(c.e);sfx.err();return}const g=checkGroup(r.v2||"",false);if(g.e){toast(g.e);sfx.err();return}
       const ref2=db.collection("nominees").doc();await ref2.set({cat:okCat,name:c.v,group:g.v||"",by:st.uid,at:Date.now(),status:"pending"});await ref2.update({status:"approved",mod:st.user.email,modAt:Date.now()});toast("Добавлен ✓");sfx.pick()}
-    else if(a==="reveal"){const tl=tally(),w={};for(const x of NOMS){const l=st.all.filter(n=>n.status==="approved"&&n.cat===x.id).sort((p,q)=>(tl[q.id]||0)-(tl[p.id]||0));if(l[0]&&tl[l[0].id])w[x.id]={name:l[0].name,group:l[0].group||""}}
+    else if(a==="reveal"){if(previewResults||!st.allReady||!st.votesReady)return;const tl=tally(),w={};for(const x of NOMS){const l=st.all.filter(n=>n.status==="approved"&&n.cat===x.id).sort((p,q)=>(tl[q.id]||0)-(tl[p.id]||0));if(l[0]&&tl[l[0].id])w[x.id]={name:l[0].name,group:l[0].group||""}}
       const r=await ask({title:"Объявить победителей?",text:`Победители ${Object.keys(w).length} номинаций появятся на сайте у всех.`,ok:"Объявить 🏆"});if(!r)return;await db.doc("settings/main").set({reveal:true,winners:w},{merge:true});toast("Победители объявлены 🏆");sfx.win();boom(160)}
     else if(a==="hide"){await db.doc("settings/main").set({reveal:false},{merge:true});toast("Победители скрыты")}
-    else if(a==="copyres"){const tl=tally();const t="Итоги AGRO AWARDS\n\n"+NOMS.map(x=>x.t+":\n"+st.all.filter(n=>n.status==="approved"&&n.cat===x.id).sort((p,q)=>(tl[q.id]||0)-(tl[p.id]||0)).map((n,i)=>`  ${i+1}. ${n.name} — ${tl[n.id]||0}`).join("\n")).join("\n\n");try{await navigator.clipboard.writeText(t);toast("Итоги скопированы")}catch(_){toast("Не получилось скопировать")}}
+    else if(a==="copyres"){if(previewResults||!st.allReady||!st.votesReady)return;const tl=tally();const t="Итоги AGRO AWARDS\n\n"+NOMS.map(x=>x.t+":\n"+st.all.filter(n=>n.status==="approved"&&n.cat===x.id).sort((p,q)=>(tl[q.id]||0)-(tl[p.id]||0)).map((n,i)=>`  ${i+1}. ${n.name} — ${tl[n.id]||0}`).join("\n")).join("\n\n");try{await navigator.clipboard.writeText(t);toast("Итоги скопированы")}catch(_){toast("Не получилось скопировать")}}
     else if(a==="copyadm"){try{await navigator.clipboard.writeText(url+"#admin");toast("Ссылка на админку скопирована")}catch(_){toast(url+"#admin")}}
     else if(a==="copysite"){copyLink()}
     else if(a==="ban"){const r=await ask({title:"Аннулировать голос?",text:"Голос не будет учитываться, а с этого браузера больше нельзя будет голосовать.",ok:"Аннулировать",danger:true});if(!r)return;await db.doc("settings/main").set({banned:firebase.firestore.FieldValue.arrayUnion(id)},{merge:true});toast("Голос аннулирован")}
@@ -1355,7 +1386,7 @@ $("aView").addEventListener("click",async e=>{
       await db.doc("settings/main").set({pendingIds:[],pendingAt:Date.now(),votersOffset:st.voters,reveal:false,winners:{},banned:[]},{merge:true});
       st.myPend={};ls.set("myPend","{}");
       toast("Готово — всё чисто, счётчики на нуле ✓");sfx.win()}
-    else if(a==="gores"){aTab="res";document.querySelectorAll("#aBar button").forEach(x=>x.classList.toggle("on",x.dataset.tab==="res"));$("aBody").scrollTop=0;renderAdmin()}
+    else if(a==="gores"||a==="previewres"||a==="backres"){if(a==="previewres"&&!st.owner)return;previewResults=a==="previewres";aTab="res";document.querySelectorAll("#aBar button").forEach(x=>x.classList.toggle("on",x.dataset.tab==="res"));$("aBody").scrollTop=0;renderAdmin()}
     else if(a==="copydeepaudit"){if(!st.admin||!st.allReady||!st.votesReady){toast("Данные ещё не загружены");return}const t=deepAudit();try{await navigator.clipboard.writeText(t);toast("Углублённый отчёт скопирован")}catch(_){const blob=new Blob([t],{type:"text/plain;charset=utf-8"});const link=document.createElement("a");link.href=URL.createObjectURL(blob);link.download="agro-deep-audit.txt";link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000)}}
     else if(a==="copyaudit"){if(!st.admin||!st.allReady||!st.votesReady){toast("Данные ещё не загружены");return}const t=auditText(auditVotes());try{await navigator.clipboard.writeText(t);toast("Отчёт скопирован")}catch(_){const blob=new Blob([t],{type:"text/plain;charset=utf-8"});const link=document.createElement("a");link.href=URL.createObjectURL(blob);link.download="agro-audit.txt";link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000)}}
     else if(a==="copystat"){const AV=VC(),v=Object.keys(AV),full=v.filter(u=>NOMS.every(x=>AV[u][x.id])).length;const t=`Статистика AGRO AWARDS\nПроголосовали: ${v.length}\nПрошли все ${NOMS.length}: ${full}\nНоминантов: ${st.all.filter(n=>n.status==="approved").length}\nЗаявок ждут: ${st.all.filter(n=>n.status==="pending").length}\n\n`+NOMS.map(x=>`${x.t}: ${v.filter(u=>AV[u][x.id]).length} голосов`).join("\n");try{await navigator.clipboard.writeText(t);toast("Статистика скопирована")}catch(_){toast("Не получилось скопировать")}}
@@ -1369,6 +1400,7 @@ $("aView").addEventListener("change",async e=>{const i=e.target.closest("[data-s
 st.myPend=(()=>{try{return JSON.parse(ls.get("myPend")||"{}")}catch(_){return{}}})();
 function stopAll(arr){arr.forEach(f=>{try{f()}catch(_){}});arr.length=0}
 function onUser(u){
+  previewResults=false;
   stopAll(unsubUser);stopAll(unsubAdmin);
   st.user=u;st.uid=u?u.uid:null;st.admin=false;st.owner=false;st.picks={};st.all=[];st.allVotes={};st.admins=[];st.allReady=false;st.votesReady=false;st.manualVotes={};st.manualReady=false;st.manualError=false;
   renderPage();renderAdmin();
