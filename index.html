@@ -1109,6 +1109,84 @@ function auditHTML(){
   <details style="margin-top:12px"><summary>Пробный пересчёт — исключить ${a.review.size} совпадающих бюллетеней (без сохранения)</summary><p class="sub">Исключены только группы с совпадениями выбора; это проверка чувствительности, не решение об аннулировании. Лидер или ничья могут измениться в ${a.results.filter(r=>r.changed).length} номинациях.</p>${a.results.map(r=>`<div class="nc" style="margin-top:8px"><b>${esc(r.x.t)}${r.changed?' · лидер изменился':''}</b><p>Сейчас: ${esc(leaders(r.a,a.base))}<br>Пробно: ${esc(leaders(r.b,a.alt))}</p>${r.nominees.map(n=>`<div>${esc(n.name)}: ${a.base[n.id]||0} → ${a.alt[n.id]||0}</div>`).join('')}</div>`).join('')}</details></div>`;
 }
 
+// Level 2: read-only descriptive analysis and conditional permutation test.
+// A statistical anomaly cannot establish duplicate voters or intent.
+function deepAudit(){
+  const cv=VC(), noms=new Map(st.all.map(n=>[n.id,n])), cats=NOMS.map(x=>x.id), now=Date.now();
+  const all=Object.entries(cv).map(([u,p])=>({u,p,t:Number(st.voteAt?.[u]),v:cats.map(c=>p[c]||null)}));
+  for(const r of all)r.k=r.v.filter(Boolean).length;
+  const rows=all.filter(r=>Number.isFinite(r.t)&&r.t>0&&r.t<=now+300000).sort((a,b)=>a.t-b.t||a.u.localeCompare(b.u));
+  const n=rows.length, fmt=t=>new Date(t+5*3600000).toISOString().slice(0,19).replace('T',' '), day=t=>fmt(t).slice(0,10), label=i=>'B'+String(i+1).padStart(3,'0');
+  const named=(r)=>cats.flatMap((c,j)=>r.v[j]?[`${NOMS[j].t}: ${noms.get(r.v[j])?.name||'неизвестен'}`]:[]).join('; ');
+  const lines=['AGRO AWARDS — УГЛУБЛЁННАЯ ПРОВЕРКА v2',`Снимок: ${fmt(now)} (UTC+5); засчитанных бюллетеней ${all.length}, с допустимым временем ${n}, без допустимого времени ${all.length-n}.`,`Режим: ${onlyFull()?'только полные':'полные и частичные'}; ранее аннулированные исключены.`, 'at — последнее обновление по часам устройства, не регистрация и не история действий. B001 и далее — временные номера только этого отчёта. Никаких изменений базы.',''];
+  const dist=Array(cats.length+1).fill(0);for(const r of all)dist[r.k]++;
+  lines.push('1. Заполненность: '+dist.map((v,k)=>`${k}: ${v}`).join('; '));
+  const exact=new Map(), hours=new Map(), times=new Map();
+  rows.forEach((r,i)=>{const key=JSON.stringify(r.v);if(!exact.has(key))exact.set(key,[]);exact.get(key).push(i);const h=fmt(r.t).slice(0,13);hours.set(h,(hours.get(h)||0)+1);if(!times.has(r.t))times.set(r.t,[]);times.get(r.t).push(i)});
+  const gap=rows.slice(1).map((r,i)=>r.t-rows[i].t).sort((a,b)=>a-b);
+  const median=gap.length?gap.length%2?gap[(gap.length-1)/2]:(gap[gap.length/2-1]+gap[gap.length/2])/2:0;
+  lines.push('', '2. Время последнего обновления (все UID, не только за лидеров)',`Интервалы между соседними обновлениями: ${gap.length}; <=1 с: ${gap.filter(x=>x<=1000).length}; <=5 с: ${gap.filter(x=>x<=5000).length}; <=15 с: ${gap.filter(x=>x<=15000).length}; медиана: ${gap.length?(median/1000).toFixed(1)+' с':'нет данных'}.`);
+  const duplicateTimes=[...times.entries()].filter(([,is])=>is.length>1).sort((a,b)=>b[1].length-a[1].length||a[0]-b[0]);
+  lines.push(`Точные совпадения миллисекунды: ${duplicateTimes.length} групп, ${duplicateTimes.reduce((s,[,is])=>s+is.length,0)} UID.`);
+  for(const [t,is] of duplicateTimes.slice(0,15))lines.push(`${fmt(t)}.${String(t%1000).padStart(3,'0')}: ${is.map(label).join(', ')}`);
+  lines.push('Самые активные часы (UTC+5): '+[...hours].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).slice(0,12).map(([h,v])=>`${h}:00 — ${v}`).join('; '));
+  // Whole-ballot equality includes skipped categories; no popular-triple flags.
+  const dup=[...exact.values()].filter(is=>is.length>1&&rows[is[0]].k>=4).sort((a,b)=>b.length-a.length||rows[b[0]].k-rows[a[0]].k);
+  lines.push('',`3. Полностью одинаковые бюллетени (не менее 4 выборов, включая совпадение пропусков): ${dup.length} непересекающихся групп, ${dup.reduce((s,is)=>s+is.length,0)} UID за весь период.`);
+  for(const is of dup.slice(0,30)){let close=0;for(let i=0;i<is.length;i++)for(let j=i+1;j<is.length;j++)if(rows[is[j]].t-rows[is[i]].t<=900000)close++;lines.push(`${is.length} UID; ${rows[is[0]].k} выборов; пар в пределах 15 мин: ${close}; ${fmt(rows[is[0]].t)} — ${fmt(rows[is.at(-1)].t)}; ${is.map(label).join(', ')}; ${named(rows[is[0]])}`)}
+  if(dup.length>30)lines.push(`Показано 30 из ${dup.length} групп.`);
+  lines.push('', '4. Проверка концентрации совпадений по времени');
+  let strictUID=new Set(), nearUID=new Set(), pairExamples=[];
+  if(n>1500){lines.push('Парный тест пропущен: более 1500 бюллетеней, ограничение производительности телефона.');}
+  else {
+    // Compare time proximity among ballots with matching choices against shuffled time assignments.
+    // Shuffle only inside same local day and same number of filled categories; preserve whole ballot and actual global time activity.
+    const mat=new Uint8Array(n*n), edges=[], strata=new Map();let totalStrict=0,totalNear=0,obsStrict=0,obsNear=0;
+    for(let i=0;i<n;i++){const k=day(rows[i].t)+'|'+rows[i].k;if(!strata.has(k))strata.set(k,[]);strata.get(k).push(i);}
+    for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){
+      if(day(rows[i].t)!==day(rows[j].t))continue;
+      let m=0,union=0;for(let k=0;k<cats.length;k++){const a=rows[i].v[k],b=rows[j].v[k];if(a||b)union++;if(a&&a===b)m++;}
+      const strict=m>=4&&m===union,near=m>=5&&m/union>=0.8;
+      const mask=(strict?1:0)|(near?2:0);mat[i*n+j]=mat[j*n+i]=mask;
+      if(strict)totalStrict++;if(near)totalNear++;
+      if(rows[j].t-rows[i].t<=900000){edges.push([i,j]);if(strict){obsStrict++;strictUID.add(i);strictUID.add(j)}if(near){obsNear++;nearUID.add(i);nearUID.add(j)}if(mask)pairExamples.push({i,j,m,union,mask,gap:rows[j].t-rows[i].t});}
+    }
+    let seed=123456789;const rnd=()=>{seed^=seed<<13;seed^=seed>>>17;seed^=seed<<5;return (seed>>>0)/4294967296};
+    const samples=499, perm=Array.from({length:n},(_,i)=>i), active=[...strata.values()].filter(a=>a.length>1);
+    let geS=0,geN=0,sumS=0,sumN=0;const ss=[],nn=[];
+    if(active.length&&edges.length){for(let z=0;z<samples;z++){
+      for(const a of active)for(let k=a.length-1;k>0;k--){const j=Math.floor(rnd()*(k+1)),x=a[k],y=a[j];[perm[x],perm[y]]=[perm[y],perm[x]];}
+      let s=0,q=0;for(const [i,j] of edges){const b=mat[perm[i]*n+perm[j]];if(b&1)s++;if(b&2)q++;}ss.push(s);nn.push(q);sumS+=s;sumN+=q;if(s>=obsStrict)geS++;if(q>=obsNear)geN++;
+    }}
+    lines.push('Сравнение пар в пределах 15 мин одного дня. Строгий критерий: совпадают все выборы и пропуски, минимум 4 выбора. Близкий критерий: минимум 5 совпадений и >=80% от объединения заполненных категорий. Критерии могут пересекаться.');
+    lines.push(`Всего близких по времени пар: ${edges.length}. Строгих совпадающих пар: ${obsStrict} из ${totalStrict} таких пар в пределах одного дня; UID: ${strictUID.size}. Близких по выбору пар: ${obsNear} из ${totalNear}; UID: ${nearUID.size}.`);
+    if(ss.length){const desc=(obs,sum,a,ge)=>{a.sort((x,y)=>x-y);return `факт ${obs}; среднее при перемешивании ${(sum/samples).toFixed(2)}; 95-й процентиль ${a[Math.ceil(.95*samples)-1]}; доля симуляций с не меньшим числом (с поправкой +1) ${((ge+1)/(samples+1)).toFixed(3)}`};lines.push(`499 перемешиваний времени внутри одного дня и одинакового количества выборов; ${active.reduce((s,a)=>s+a.length,0)} UID в перемешиваемых группах.`, 'Строгий: '+desc(obsStrict,sumS,ss,geS), 'Близкий: '+desc(obsNear,sumN,nn,geN), 'Это проверка временной концентрации, НЕ вероятность накрутки. Она не исключает организованное голосование реальных студентов. Пороговые критерии исследовательские, не валидированы.');}else lines.push('Недостаточно данных для перемешивания.');
+    pairExamples.sort((a,b)=>b.m-a.m||a.gap-b.gap||a.i-b.i);lines.push('Примеры близких пар (до 25, UID могут повторяться):');for(const p of pairExamples.slice(0,25))lines.push(`${label(p.i)} / ${label(p.j)}: ${p.m}/${p.union} совпадений; ${(p.gap/1000).toFixed(3)} с; ${fmt(rows[p.i].t)} — ${fmt(rows[p.j].t)}${p.mask&1?' · полностью одинаковые':''}`);
+  }
+  // Fixed interval identified in the previous exploratory report. Denominators are per category.
+  const start=Date.parse('2026-12-21T21:00:00+05:00'), end=Date.parse('2026-12-21T23:00:00+05:00');
+  const inside=rows.filter(r=>r.t>=start&&r.t<end), outside=rows.filter(r=>r.t<start||r.t>=end);
+  lines.push('',`5. Сравнение ранее выделенного периода 21.12.2026 21:00–23:00 (UTC+5): ${inside.length} UID внутри, ${outside.length} вне. Период выбран после просмотра первого отчёта, поэтому сравнение только описательное.`);
+  for(let j=0;j<cats.length;j++){
+    const a=inside.filter(r=>r.v[j]),b=outside.filter(r=>r.v[j]);const ns=st.all.filter(x=>x.cat===cats[j]&&x.status==='approved');
+    lines.push(`${NOMS[j].t}: в периоде ${a.length} голосов, вне ${b.length}.`);
+    const counts=ns.map(x=>({x,i:a.filter(r=>r.v[j]===x.id).length,o:b.filter(r=>r.v[j]===x.id).length})).sort((x,y)=>y.i+y.o-x.i-x.o);
+    for(const z of counts.filter(z=>z.i+z.o>0))lines.push(`  ${z.x.name}: ${z.i}/${a.length} (${a.length?(100*z.i/a.length).toFixed(1)+'%':'н/д'}) против ${z.o}/${b.length} (${b.length?(100*z.o/b.length).toFixed(1)+'%':'н/д'})`);
+  }
+  lines.push('', '6. Пробный пересчёт только для строгих/близких пар (без сохранения)');
+  const union=new Set([...strictUID,...nearUID]), excluded=new Set([...union].map(i=>rows[i].u));
+  lines.push(`Уникальных UID в пересечениях по строгим или близким критериям: ${excluded.size}. Это не доказанные лишние голоса. Некорректное время не является основанием для исключения.`);
+  const base=tally(), alt={};for(const r of all)if(!excluded.has(r.u))for(const id of r.v)if(id)alt[id]=(alt[id]||0)+1;
+  const lead=(ns,c)=>{const max=Math.max(0,...ns.map(x=>c[x.id]||0));return max?ns.filter(x=>(c[x.id]||0)===max).map(x=>`${x.name} (${max})`).join(', '):'нет голосов'};
+  for(const x of NOMS){const ns=st.all.filter(y=>y.cat===x.id&&y.status==='approved');lines.push(`${x.t}: ${lead(ns,base)} → ${lead(ns,alt)}`);}
+  lines.push('', '7. Бюллетени из строгих/близких пар (без UID Firebase, для ручного сравнения):');
+  for(const i of [...union].sort((a,b)=>a-b).slice(0,100))lines.push(`${label(i)}; ${fmt(rows[i].t)}; ${strictUID.has(i)?'строгий':''}${strictUID.has(i)&&nearUID.has(i)?'+':''}${nearUID.has(i)?'близкий':''}; ${named(rows[i])}`);
+  if(union.size>100)lines.push(`Показано 100 из ${union.size} бюллетеней.`);
+  lines.push('', 'Для подтверждения нужны независимые сведения о праве голоса и уникальности участников. Из этих данных невозможно восстановить IP, устройство, время регистрации, первоначальное время каждого выбора или доказать, кто голосовал.');
+  return lines.join('\n');
+}
+function deepAuditHTML(){return `<div class="sbox"><h5>🔬 Углублённая проверка — уровень 2</h5><p class="sub">Строгие и близкие совпадения, временные интервалы, 499 сравнительных симуляций, анализ периода 21 декабря и отдельный пробный подсчёт. Никаких изменений голосов. Отчёт не содержит исходных UID.</p><button class="btn g" data-a="copydeepaudit" ${!st.allReady||!st.votesReady?'disabled':''}>Скопировать углублённый отчёт</button></div>`;}
+
 const catTag=cat=>{const x=NOMS[NI[cat]];return x?`<span class="tagc" style="--c:${x.c}">${x.t}</span>`:`<span class="tagc">${esc(cat)}</span>`};
 function ncard(n,acts,extra){return `<div class="nc"><div class="top">${catTag(n.cat)}<span class="tagt">${ago(n.at)}</span></div>
   <div class="nm"><span class="av">${esc(ini(n.name))}</span><div><b>${esc(n.name)}</b><small>${esc(n.group||"без группы")}</small></div></div>${extra||""}<div class="acts2${acts.length===3?" two":""}">${acts.join("")}</div></div>`}
@@ -1160,6 +1238,7 @@ function renderAdmin(){
     const lastHour=voters.filter(u=>((st.voteAt||{})[u]||0)>Date.now()-3600000).length;
     const banN=(st.set.banned||[]).length;
     h=`<div class="ah"><h4>Статистика</h4></div>
+    ${deepAuditHTML()}
     ${auditHTML()}
     <div class="sbox"><p class="sub">Ранее аннулировано: ${banN}. ${onlyFull()?"Считаются только полные бюллетени.":"Считаются полные и частичные бюллетени."}</p></div>
     <div class="sgrid">
@@ -1239,6 +1318,7 @@ $("aView").addEventListener("click",async e=>{
       st.myPend={};ls.set("myPend","{}");
       toast("Готово — всё чисто, счётчики на нуле ✓");sfx.win()}
     else if(a==="gores"){aTab="res";document.querySelectorAll("#aBar button").forEach(x=>x.classList.toggle("on",x.dataset.tab==="res"));$("aBody").scrollTop=0;renderAdmin()}
+    else if(a==="copydeepaudit"){if(!st.admin||!st.allReady||!st.votesReady){toast("Данные ещё не загружены");return}const t=deepAudit();try{await navigator.clipboard.writeText(t);toast("Углублённый отчёт скопирован")}catch(_){const blob=new Blob([t],{type:"text/plain;charset=utf-8"});const link=document.createElement("a");link.href=URL.createObjectURL(blob);link.download="agro-deep-audit.txt";link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000)}}
     else if(a==="copyaudit"){if(!st.admin||!st.allReady||!st.votesReady){toast("Данные ещё не загружены");return}const t=auditText(auditVotes());try{await navigator.clipboard.writeText(t);toast("Отчёт скопирован")}catch(_){const blob=new Blob([t],{type:"text/plain;charset=utf-8"});const link=document.createElement("a");link.href=URL.createObjectURL(blob);link.download="agro-audit.txt";link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000)}}
     else if(a==="copystat"){const AV=VC(),v=Object.keys(AV),full=v.filter(u=>NOMS.every(x=>AV[u][x.id])).length;const t=`Статистика AGRO AWARDS\nПроголосовали: ${v.length}\nПрошли все ${NOMS.length}: ${full}\nНоминантов: ${st.all.filter(n=>n.status==="approved").length}\nЗаявок ждут: ${st.all.filter(n=>n.status==="pending").length}\n\n`+NOMS.map(x=>`${x.t}: ${v.filter(u=>AV[u][x.id]).length} голосов`).join("\n");try{await navigator.clipboard.writeText(t);toast("Статистика скопирована")}catch(_){toast("Не получилось скопировать")}}
     else if(a==="addadm"){const m=$("admMail").value.trim().toLowerCase();if(!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/.test(m)){toast("Впиши правильный email");return}await db.doc("admins/"+m).set({by:st.user.email,at:Date.now()});toast("Добавлен ✓ Пусть войдёт через Google с этой почтой");sfx.pick()}
